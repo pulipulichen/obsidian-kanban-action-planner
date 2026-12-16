@@ -1,5 +1,16 @@
 # Release Notes
 
+## 0.2026.12162204 (2026-12-16)
+
+### Features
+
+- create child notes and shorten WBS parent prefixes ([#6](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/6))
+
+### Bug Fixes
+
+- harden child note flow and build CI artifact ([#6](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/6))
+- pass child note formatting checks ([#6](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/6))
+
 ## 0.2026.12161713 (2026-12-16)
 
 ### WBS
