@@ -106,7 +106,10 @@ export function buildCardMenu(
     card: KanbanCard,
     host: CardMenuHost,
     extend?: (menu: Menu) => void,
-    rename?: (card: KanbanCard) => void
+    noteActions?: {
+        rename(card: KanbanCard): void
+        deleteNote(card: KanbanCard): void
+    }
 ): Menu {
     const menu = new Menu()
     menu.addItem((item) =>
@@ -121,13 +124,21 @@ export function buildCardMenu(
             .setIcon('lucide-external-link')
             .onClick(() => host.openCard(card, true))
     )
-    if (rename) {
+    if (noteActions) {
         menu.addItem((item) =>
             item
                 .setTitle('Rename…')
                 .setIcon('pencil')
-                .onClick(() => rename(card))
+                .onClick(() => noteActions.rename(card))
         )
+        if (card.file.extension === 'md') {
+            menu.addItem((item) =>
+                item
+                    .setTitle('Delete note…')
+                    .setIcon('trash-2')
+                    .onClick(() => noteActions.deleteNote(card))
+            )
+        }
     }
     menu.addItem((item) =>
         item

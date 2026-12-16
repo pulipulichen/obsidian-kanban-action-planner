@@ -652,6 +652,9 @@ When a new business rule is mentioned:
     Double-clicking a task row (including context rows) or Needs planning card opens its
     note. Field controls still activate on single click. The task menu's **Rename…** action
     renames the Markdown file in its current folder through Obsidian's file manager.
+    Enter submits that dialog after IME composition ends. **Delete note…** confirms the
+    selected Markdown file's vault path and uses Obsidian's trash preferences. It keeps
+    child notes and their links intact and refreshes the hierarchy and count after success.
     **Expand all / collapse all** buttons sit above the tree (collapse-all targets every
     branch, incl. ones hidden inside collapsed subtrees). Node collapse persists per view
     under the dedicated `wbsCollapsedNodes` key (string[], `readIdArray`).

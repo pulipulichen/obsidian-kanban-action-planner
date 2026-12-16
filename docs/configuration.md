@@ -421,6 +421,10 @@ ignored.
 
 ## WBS mode
 
+Right-click a note to choose **Rename…** or **Delete note…**. Press Enter in the name
+field to confirm a rename after finishing text composition. The delete dialog shows the
+note's path. Confirming uses your Obsidian deletion settings and keeps any child notes.
+
 The WBS reuses the properties you already have. The **start date** is your scheduled-date
 property. The **estimate** uses the same per-type configuration as the timeline (the global
 days-based default, or the note type's own property + unit). The tree comes from your

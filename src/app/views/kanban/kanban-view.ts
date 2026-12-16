@@ -4932,9 +4932,43 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
             this.cardMenuHost,
             extend,
             this.wbsMode()
-                ? (target) => new RenameNoteModal(this.app, target.file).open()
+                ? {
+                      rename: (target) => new RenameNoteModal(this.app, target.file).open(),
+                      deleteNote: (target) => this.confirmDeleteWbsNote(target)
+                  }
                 : undefined
         ).showAtMouseEvent(event)
+    }
+
+    private confirmDeleteWbsNote(card: KanbanCard): void {
+        const { file } = card
+        const path = file.path
+        const childNotice =
+            card.relationships.child.length > 0
+                ? ' This note has child notes, which will be kept.'
+                : ' Any child notes will be kept.'
+        new ConfirmModal(this.app, {
+            title: 'Delete note?',
+            message: `Delete “${path}”?${childNotice}`,
+            confirmText: 'Delete note',
+            onConfirm: () => void this.deleteWbsNote(file, path)
+        }).open()
+    }
+
+    private async deleteWbsNote(file: TFile, path: string): Promise<void> {
+        if (this.app.vault.getFileByPath(path) !== file) {
+            new Notice(`Could not delete “${path}”. The note was moved or removed.`)
+            return
+        }
+        try {
+            await this.app.fileManager.trashFile(file)
+        } catch (error: unknown) {
+            log(`Could not delete “${path}”.`, 'error', error)
+            new Notice(`Could not delete “${path}”.`)
+            return
+        }
+        // Filter against the live vault so a delayed Bases update cannot restore the row.
+        if (this.alive) this.rebuild()
     }
 
     /**

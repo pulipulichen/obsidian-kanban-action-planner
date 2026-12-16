@@ -33,6 +33,13 @@ export class RenameNoteModal extends Modal {
             text: 'Rename',
             cls: 'mod-cta'
         })
+        input.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return
+            event.stopPropagation()
+            if (event.isComposing) return
+            event.preventDefault()
+            if (!event.repeat && !submit.disabled) form.requestSubmit(submit)
+        })
         form.addEventListener('submit', (event) => {
             event.preventDefault()
             if (submit.disabled) return

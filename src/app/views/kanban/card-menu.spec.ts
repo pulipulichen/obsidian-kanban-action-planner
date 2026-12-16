@@ -19,9 +19,12 @@ interface MenuItemRecord {
 function menuItems(
     card: KanbanCard,
     host: CardMenuHost,
-    extend?: (menu: Menu) => void
+    extend?: (menu: Menu) => void,
+    noteActions?: Parameters<typeof buildCardMenu>[3]
 ): MenuItemRecord[] {
-    return (buildCardMenu(card, host, extend) as unknown as { items: MenuItemRecord[] }).items
+    const menu = buildCardMenu(card, host, extend, noteActions)
+    if (!('items' in menu) || !Array.isArray(menu.items)) throw new Error('Missing menu recording')
+    return menu.items as MenuItemRecord[]
 }
 
 function makeCard(): KanbanCard {
@@ -206,6 +209,25 @@ describe('buildCardMenu — extend hook (issue #80)', () => {
 
     it('leaves the menu unchanged when no extend hook is given', () => {
         expect(titlesOf(menuItems(makeCard(), makeHost()))).toEqual(BASELINE_TITLES)
+    })
+})
+
+describe('buildCardMenu — WBS note actions', () => {
+    it('offers deletion beside rename and passes the selected Markdown note', () => {
+        const card = makeCard()
+        card.file.extension = 'md'
+        const rename = mock((_card: KanbanCard) => {})
+        const deleteNote = mock((_card: KanbanCard) => {})
+        const items = menuItems(card, makeHost(), undefined, { rename, deleteNote })
+        const renameIndex = items.findIndex((item) => item.title === 'Rename…')
+        expect(renameIndex).toBeGreaterThanOrEqual(0)
+        const deletion = items[renameIndex + 1]
+        expect(deletion?.title).toBe('Delete note…')
+        expect(deletion?.icon).toBe('trash-2')
+        deletion?.clickHandler?.({} as MouseEvent)
+        expect(deleteNote).toHaveBeenCalledWith(card)
+        expect(rename).not.toHaveBeenCalled()
+        expect(menuItems(card, makeHost()).map((item) => item.title)).not.toContain('Delete note…')
     })
 })
 
