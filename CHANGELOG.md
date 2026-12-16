@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2026.12161713](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.1217...0.2026.12161713) (2026-12-16)
+
+### WBS
+
+- Press Enter to confirm a rename. Enter still confirms the current IME candidate while composing text. ([#4](https://github.com/pulipulichen/obsidian-kanban-action-planner/issues/4))
+- Choose **Delete note…** from a note's context menu and confirm its path. Obsidian applies your deletion settings, child notes stay in the vault, and WBS updates the hierarchy and result count. ([#5](https://github.com/pulipulichen/obsidian-kanban-action-planner/issues/5))
+
 ## [0.2026.1217](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.1216...0.2026.1217) (2026-12-16)
 
 ### WBS
@@ -1318,6 +1325,7 @@ Claude-Session: https://claude.ai/code/session_01LM4hi11kohPVqgZNLpjRgh
 
 * **plugin:** match Starter Kit's {{quarter}} placeholder format (Q2, not 2) ([4fde618](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/4fde6185c5956e3f6fd2ca3a9b03e70cf5e16840))
 * **plugin:** persist discovered statuses so Show empty columns works ([cf91b81](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/cf91b81a1b0786e35c73f4885882e2dc33564c62))
+
 
 
 
