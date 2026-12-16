@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2026.1217](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.1216...0.2026.1217) (2026-12-16)
+
+### WBS
+
+- Use **Columns** to choose from eight task fields. Status and Start date appear by default, and each Base view remembers its selection. ([#1](https://github.com/pulipulichen/obsidian-kanban-action-planner/issues/1))
+- Choose **Rename…** from a task's context menu to rename its Markdown file in place. Obsidian applies your link-update preferences. ([#2](https://github.com/pulipulichen/obsidian-kanban-action-planner/issues/2))
+- Double-click a tree row or a **Needs planning** card to open its note. Field controls still activate on single click. ([#3](https://github.com/pulipulichen/obsidian-kanban-action-planner/issues/3))
+
 ## 0.2026.1216 (2026-12-16)
 
 ### ⚠ BREAKING CHANGES
@@ -1310,6 +1318,7 @@ Claude-Session: https://claude.ai/code/session_01LM4hi11kohPVqgZNLpjRgh
 
 * **plugin:** match Starter Kit's {{quarter}} placeholder format (Q2, not 2) ([4fde618](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/4fde6185c5956e3f6fd2ca3a9b03e70cf5e16840))
 * **plugin:** persist discovered statuses so Show empty columns works ([cf91b81](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/cf91b81a1b0786e35c73f4885882e2dc33564c62))
+
 
 
 
