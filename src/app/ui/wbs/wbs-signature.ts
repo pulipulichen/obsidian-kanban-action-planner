@@ -82,6 +82,7 @@ export interface WbsSignatureView {
     /** Collapsed node paths (sorted). */
     collapsedNodes: readonly string[]
     panelCollapsed: boolean
+    columns: readonly string[]
     /** `[key, collapsed]` pane-group collapse entries (sorted by key). */
     paneCollapsed: readonly (readonly [key: string, collapsed: boolean])[]
 }
@@ -140,6 +141,7 @@ export function wbsRenderSignature(
     const viewPart = [
         view.collapsedNodes.join(','),
         view.panelCollapsed ? '1' : '',
+        view.columns.join(','),
         view.paneCollapsed
             .map(([key, collapsed]) => `${key}${FS}${collapsed ? '1' : '0'}`)
             .join(',')

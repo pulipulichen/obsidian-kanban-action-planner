@@ -105,7 +105,8 @@ export interface CardMenuHost {
 export function buildCardMenu(
     card: KanbanCard,
     host: CardMenuHost,
-    extend?: (menu: Menu) => void
+    extend?: (menu: Menu) => void,
+    rename?: (card: KanbanCard) => void
 ): Menu {
     const menu = new Menu()
     menu.addItem((item) =>
@@ -120,6 +121,14 @@ export function buildCardMenu(
             .setIcon('lucide-external-link')
             .onClick(() => host.openCard(card, true))
     )
+    if (rename) {
+        menu.addItem((item) =>
+            item
+                .setTitle('Rename…')
+                .setIcon('pencil')
+                .onClick(() => rename(card))
+        )
+    }
     menu.addItem((item) =>
         item
             .setTitle('Enter focus mode')

@@ -18,7 +18,9 @@
  * optimistic write no-ops.
  */
 
-import { setIcon } from 'obsidian'
+import { Menu, setIcon } from 'obsidian'
+import { DEFAULT_WBS_COLUMNS, readWbsColumns, WBS_COLUMNS } from './wbs-columns'
+import type { WbsColumn } from './wbs-columns'
 import { renderGroupHeader } from '../calendar/calendar-renderer'
 import { planReconcile } from '../board/reconcile'
 import { cssEscapeAttr } from '../../utils/css-escape'
@@ -34,7 +36,7 @@ export interface WbsRowModel {
     /**
      * The card, or null for a CONTEXT row — an ancestor outside the view's
      * result set, shown so a filtered board keeps its hierarchy (approved
-     * exception to business rule 36). Context rows open on click and accept
+     * exception to business rule 36). Context rows open on double-click and accept
      * drops, but carry no editing chips, menu, or drag handle.
      */
     card: KanbanCard | null
@@ -145,6 +147,7 @@ export interface WbsViewModel {
     panelCollapsed: boolean
     /** Minutes one work day represents — inline estimate parsing (issue #106). */
     minutesPerDay: number
+    columns: readonly WbsColumn[]
 }
 
 export interface WbsCallbacks {
@@ -164,6 +167,8 @@ export interface WbsCallbacks {
     onEditProgress: (card: KanbanCard) => void
     onExpandAll: () => void
     onCollapseAll: () => void
+    getColumns: () => readonly WbsColumn[]
+    onSetColumns: (columns: readonly WbsColumn[]) => void
 }
 
 /** Render (or incrementally refresh) the WBS view inside the board host. */
@@ -208,7 +213,42 @@ function buildShell(shell: HTMLElement, callbacks: WbsCallbacks): void {
     })
     setIcon(collapse, 'chevrons-down-up')
     collapse.addEventListener('click', () => callbacks.onCollapseAll())
+    const columns = bar.createEl('button', {
+        cls: 'kap-wbs-treebar-btn kap-wbs-columns-btn',
+        attr: { 'type': 'button', 'aria-haspopup': 'menu', 'title': 'Show or hide WBS columns' }
+    })
+    columns.createSpan({ text: 'Columns' })
+    columns.addEventListener('click', () => showColumnsMenu(columns, callbacks))
     wrap.createDiv({ cls: 'kap-wbs-tree', attr: { role: 'tree' } })
+}
+
+function showColumnsMenu(button: HTMLButtonElement, callbacks: WbsCallbacks): void {
+    const visible = new Set(callbacks.getColumns())
+    const menu = new Menu()
+    for (const [column, label] of WBS_COLUMNS) {
+        menu.addItem((item) =>
+            item
+                .setTitle(label)
+                .setChecked(visible.has(column))
+                .onClick(() => {
+                    if (visible.has(column)) visible.delete(column)
+                    else visible.add(column)
+                    callbacks.onSetColumns(readWbsColumns([...visible]))
+                })
+        )
+    }
+    menu.addSeparator()
+    menu.addItem((item) =>
+        item
+            .setTitle('Show all')
+            .onClick(() => callbacks.onSetColumns(WBS_COLUMNS.map(([id]) => id)))
+    )
+    menu.addItem((item) => item.setTitle('Hide all').onClick(() => callbacks.onSetColumns([])))
+    menu.addItem((item) =>
+        item.setTitle('Reset to default').onClick(() => callbacks.onSetColumns(DEFAULT_WBS_COLUMNS))
+    )
+    const rect = button.getBoundingClientRect()
+    menu.showAtPosition({ x: rect.right, y: rect.bottom, left: true }, button.ownerDocument)
 }
 
 // ── Panel ─────────────────────────────────────────────────────
@@ -381,7 +421,12 @@ function buildStatusGroup(
         })
         cardEl.dataset['cardKey'] = card.key
         cardEl.createSpan({ cls: 'kap-wbs-pane-cardtitle', text: card.display.title })
-        cardEl.addEventListener('click', (e) => callbacks.onOpen(card, e.ctrlKey || e.metaKey))
+        cardEl.addEventListener('dblclick', (e) => callbacks.onOpen(card, e.ctrlKey || e.metaKey))
+        cardEl.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            if (!e.repeat) callbacks.onOpen(card, e.ctrlKey || e.metaKey)
+        })
         cardEl.addEventListener('contextmenu', (e) => {
             e.preventDefault()
             callbacks.onContextMenu(card, e)
@@ -397,8 +442,9 @@ function rowKey(row: WbsRowModel): string {
 }
 
 /** Everything a row renders — a changed signature rebuilds the node. */
-function rowSignature(row: WbsRowModel): string {
+function rowSignature(row: WbsRowModel, columns: string): string {
     return JSON.stringify({
+        columns,
         t: row.title,
         x: row.card === null,
         d: row.depth,
@@ -422,6 +468,9 @@ function rowSignature(row: WbsRowModel): string {
         pd: row.progressDerived,
         du: row.dueLabel,
         dt: row.dueTone,
+        dk: row.dueDateKey,
+        tp: row.trackedParts,
+        td: row.trackedDerived,
         bu: row.budget ? [row.budget.label, row.budget.tone, row.budget.ratio] : null,
         bd: row.budgetDerived,
         lc: row.lifecycle
@@ -469,7 +518,12 @@ function reconcileTree(shell: HTMLElement, model: WbsViewModel, callbacks: WbsCa
         return { key, signature: el.dataset['wbsSig'] ?? '' }
     })
     const rowByKey = new Map(model.rows.map((r) => [rowKey(r), r]))
-    const desired = model.rows.map((r) => ({ key: rowKey(r), signature: rowSignature(r) }))
+    const columns = new Set(model.columns)
+    const columnsSignature = model.columns.join(',')
+    const desired = model.rows.map((r) => ({
+        key: rowKey(r),
+        signature: rowSignature(r, columnsSignature)
+    }))
 
     const plan = planReconcile(existing, desired)
     for (const key of plan.remove) nodeByKey.get(key)?.remove()
@@ -480,7 +534,8 @@ function reconcileTree(shell: HTMLElement, model: WbsViewModel, callbacks: WbsCa
         let node: HTMLElement | undefined
         if (entry.create || entry.update) {
             const row = rowByKey.get(entry.key)
-            if (row) node = buildRowNode(row, callbacks, model.minutesPerDay)
+            if (row)
+                node = buildRowNode(row, callbacks, model.minutesPerDay, columns, columnsSignature)
         } else {
             node = nodeByKey.get(entry.key)
         }
@@ -500,7 +555,9 @@ function reconcileTree(shell: HTMLElement, model: WbsViewModel, callbacks: WbsCa
 function buildRowNode(
     row: WbsRowModel,
     callbacks: WbsCallbacks,
-    minutesPerDay: number
+    minutesPerDay: number,
+    columns: ReadonlySet<WbsColumn>,
+    columnsSignature: string
 ): HTMLElement {
     const el = createDiv({
         cls: 'kap-wbs-row',
@@ -516,7 +573,7 @@ function buildRowNode(
     el.dataset['cardKey'] = row.key
     el.dataset['parentKey'] = row.parentKey
     el.dataset['wbsKey'] = rowKey(row)
-    el.dataset['wbsSig'] = rowSignature(row)
+    el.dataset['wbsSig'] = rowSignature(row, columnsSignature)
     // Collapsed-branch marker: the DnD's hover-to-expand reads it.
     if (row.hasChildren && row.collapsed) el.dataset['wbsCollapsed'] = '1'
     if (row.blocked) el.addClass('kap-wbs-row-blocked')
@@ -547,34 +604,9 @@ function buildRowNode(
         el.createSpan({ cls: 'kap-wbs-toggle kap-wbs-toggle-leaf' })
     }
 
-    // Status dot — the row's single status affordance (issue #98): on card
-    // rows it's a button opening the status quick menu; context rows keep a
-    // plain slot-aligned placeholder (no card to write to).
-    const statusCard = row.card
-    if (statusCard) {
-        const statusTitle = row.statusLabel
-            ? `Status: ${row.statusLabel} — click to change`
-            : 'Set status'
-        const dotBtn = el.createEl('button', {
-            cls: 'kap-wbs-status-btn',
-            attr: {
-                'type': 'button',
-                'title': statusTitle,
-                'aria-label': statusTitle,
-                'aria-haspopup': 'menu'
-            }
-        })
-        const dot = dotBtn.createSpan({ cls: 'kap-wbs-status-dot' })
-        if (row.statusColor) dot.style.backgroundColor = row.statusColor
-        dotBtn.addEventListener('click', (e) => {
-            e.stopPropagation()
-            callbacks.onStatusDot(statusCard, e)
-        })
-    } else {
-        el.createSpan({ cls: 'kap-wbs-status-btn' }).createSpan({ cls: 'kap-wbs-status-dot' })
-    }
+    if (columns.has('status')) renderStatus(el, row, callbacks)
 
-    el.createSpan({ cls: 'kap-wbs-title', text: row.title })
+    el.createSpan({ cls: 'kap-wbs-title', text: row.title, attr: { title: row.title } })
     if (row.card === null) {
         el.createSpan({
             cls: 'kap-wbs-context-badge',
@@ -593,20 +625,22 @@ function buildRowNode(
         el.createSpan({ cls: 'kap-wbs-childcount', text: String(row.childCount) })
     }
 
-    const meta = el.createDiv({ cls: 'kap-wbs-meta' })
-    renderProgress(meta, row, callbacks)
-    renderDatesChip(meta, row, callbacks)
-    renderDueChip(meta, row, callbacks)
-    renderEstimateChip(meta, row, callbacks, minutesPerDay)
-    renderTrackedChip(meta, row)
-    renderBudgetChip(meta, row)
-    renderLifecycleChip(meta, row)
+    if (columns.size > Number(columns.has('status'))) {
+        const meta = el.createDiv({ cls: 'kap-wbs-meta' })
+        if (columns.has('progress')) renderProgress(meta, row, callbacks)
+        if (columns.has('start')) renderDatesChip(meta, row, callbacks)
+        if (columns.has('due')) renderDueChip(meta, row, callbacks)
+        if (columns.has('estimate')) renderEstimateChip(meta, row, callbacks, minutesPerDay)
+        if (columns.has('tracked')) renderTrackedChip(meta, row)
+        if (columns.has('budget')) renderBudgetChip(meta, row)
+        if (columns.has('lifecycle')) renderLifecycleChip(meta, row)
+    }
 
     const open = (newTab: boolean): void => {
         if (row.card) callbacks.onOpen(row.card, newTab)
         else callbacks.onOpenPath(row.key, newTab)
     }
-    el.addEventListener('click', (e) => {
+    el.addEventListener('dblclick', (e) => {
         if (
             (e.target as HTMLElement).closest(
                 '.kap-wbs-chip-btn, .kap-wbs-toggle, .kap-wbs-status-btn'
@@ -618,7 +652,7 @@ function buildRowNode(
     el.addEventListener('keydown', (e) => {
         // Keys pressed on a nested chip/toggle button belong to that button
         // (its native activation opens the modal / toggles) — the row must
-        // not also open the note (same guard as the click handler).
+        // not also open the note (same guard as the double-click handler).
         if (
             (e.target as HTMLElement).closest(
                 '.kap-wbs-chip-btn, .kap-wbs-toggle, .kap-wbs-status-btn'
@@ -652,6 +686,35 @@ function buildRowNode(
         if (row.card) callbacks.onContextMenu(row.card, e)
     })
     return el
+}
+
+function renderStatus(el: HTMLElement, row: WbsRowModel, callbacks: WbsCallbacks): void {
+    // Status dot — the row's single status affordance (issue #98): on card
+    // rows it's a button opening the status quick menu; context rows keep a
+    // plain slot-aligned placeholder (no card to write to).
+    const statusCard = row.card
+    if (statusCard) {
+        const statusTitle = row.statusLabel
+            ? `Status: ${row.statusLabel} — click to change`
+            : 'Set status'
+        const dotBtn = el.createEl('button', {
+            cls: 'kap-wbs-status-btn',
+            attr: {
+                'type': 'button',
+                'title': statusTitle,
+                'aria-label': statusTitle,
+                'aria-haspopup': 'menu'
+            }
+        })
+        const dot = dotBtn.createSpan({ cls: 'kap-wbs-status-dot' })
+        if (row.statusColor) dot.style.backgroundColor = row.statusColor
+        dotBtn.addEventListener('click', (e) => {
+            e.stopPropagation()
+            callbacks.onStatusDot(statusCard, e)
+        })
+    } else {
+        el.createSpan({ cls: 'kap-wbs-status-btn' }).createSpan({ cls: 'kap-wbs-status-dot' })
+    }
 }
 
 /** The per-node progress bar: own values solid, derived (rolled-up) hatched. */

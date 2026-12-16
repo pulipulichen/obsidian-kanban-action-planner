@@ -610,7 +610,7 @@ When a new business rule is mentioned:
     value replaces its subtree's contribution, never adds to it). Estimates follow rule 35
     semantics (days, written as numbers); a node with an own estimate also shows the
     children's rollup (`Σ Nd`) when it differs. **Progress** is a **0–100 number** in the
-    global `defaultProgressProperty` (`progress`): every row shows a progress bar; a card
+    global `defaultProgressProperty` (`progress`): the Progress column shows a bar; a card
     matching its type's done definition reads as 100% (rule 39, beats a stale progress
     number), else own > 0
     wins, else the weighted combination of the children's effective progress — any child with
@@ -644,9 +644,14 @@ When a new business rule is mentioned:
     view's card sort (title fallback). The panel sorts inside each status group by the same
     card sort. Row meta (progress bar / dates / due / estimate) sits in **fixed-width
     right-aligned columns** so values align across rows (scannability, owner priority);
-    container queries shed the dates, then due, then progress-track columns on narrow
-    splits. **Due dates are first-class (owner):** every row shows a due chip on the #62
-    countdown tone ramp, click-editable like the start-date and estimate chips.
+    **Columns** lets each view show status, progress, start, due, estimate, tracked time,
+    weekly budget, and lifecycle independently. The default is status and start; an empty
+    selection hides every optional column. The `wbsColumns` view key follows rule 42 for
+    embeds. Narrow splits scroll horizontally to keep the title and selected fields available.
+    The Due date column uses the #62 countdown tone ramp and remains click-editable.
+    Double-clicking a task row (including context rows) or Needs planning card opens its
+    note. Field controls still activate on single click. The task menu's **Rename…** action
+    renames the Markdown file in its current folder through Obsidian's file manager.
     **Expand all / collapse all** buttons sit above the tree (collapse-all targets every
     branch, incl. ones hidden inside collapsed subtrees). Node collapse persists per view
     under the dedicated `wbsCollapsedNodes` key (string[], `readIdArray`).

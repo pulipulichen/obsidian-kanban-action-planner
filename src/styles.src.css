@@ -4081,7 +4081,7 @@
         -webkit-box-orient: vertical;
     }
 
-    /* Tree column: a slim toolbar (expand/collapse all) over the scroller. */
+    /* Tree toolbar and scrolling tree. */
     .kap-root .kap-wbs-treewrap {
         @apply flex flex-col flex-1 min-w-0 min-h-0;
     }
@@ -4096,6 +4096,10 @@
         transition:
             color var(--kap-transition) var(--kap-ease),
             background-color var(--kap-transition) var(--kap-ease);
+    }
+
+    .kap-root .kap-wbs-columns-btn {
+        @apply w-auto px-2 text-xs;
     }
 
     .kap-root .kap-wbs-treebar-btn:hover {
@@ -4114,11 +4118,12 @@
 
     /* The tree scrolls on its own so the panel never squeezes it out. */
     .kap-root .kap-wbs-tree {
-        @apply flex-1 min-w-0 overflow-y-auto p-2;
+        @apply flex-1 min-w-0 overflow-auto p-2;
     }
 
     .kap-root .kap-wbs-row {
         @apply flex items-center gap-1.5 rounded px-2 py-1 cursor-pointer select-none;
+        min-width: min-content;
         /* Depth indent, capped so deep trees stay usable on narrow panes. */
         margin-inline-start: min(calc(var(--kap-wbs-depth, 0) * 1.25rem), 40%);
         color: var(--text-normal);
@@ -4214,7 +4219,7 @@
     }
 
     .kap-root .kap-wbs-title {
-        @apply truncate;
+        @apply min-w-32 truncate;
     }
 
     .kap-root .kap-wbs-dup {
@@ -4830,34 +4835,6 @@
         @apply text-[0.95em];
         min-width: 2.25rem;
         text-align: right;
-    }
-
-    /* Narrow splits: shed meta columns before the title is squeezed out —
-       the fixed-width chip grid is ~33rem, wider than many side panes. */
-    @container (max-width: 52rem) {
-        .kap-root .kap-wbs-dates {
-            display: none;
-        }
-    }
-
-    @container (max-width: 42rem) {
-        .kap-root .kap-wbs-due {
-            display: none;
-        }
-    }
-
-    @container (max-width: 34rem) {
-        .kap-root .kap-wbs-progressbtn {
-            width: auto;
-        }
-
-        .kap-root .kap-wbs-progress {
-            display: none;
-        }
-
-        .kap-root .kap-wbs-estimate {
-            width: auto;
-        }
     }
 
     .kap-root .kap-wbs-empty {

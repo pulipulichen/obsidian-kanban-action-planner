@@ -50,6 +50,7 @@ import {
     labelForPath,
     removeRelationshipLink
 } from '../../services/relationships.service'
+import type { WbsColumn } from '../../ui/wbs/wbs-columns'
 import { renderWbs } from '../../ui/wbs/wbs-renderer'
 import type { WbsPaneTypeGroupModel, WbsRowModel, WbsViewModel } from '../../ui/wbs/wbs-renderer'
 import { wbsRenderSignature } from '../../ui/wbs/wbs-signature'
@@ -195,6 +196,8 @@ export interface WbsHost {
      * change reorders siblings without touching any card's frontmatter.
      */
     comparatorKey(): string
+    restoreColumns(): readonly WbsColumn[]
+    persistColumns(columns: readonly WbsColumn[]): void
     restoreState(): WbsViewState
     persistState(state: WbsViewState): void
     /**
@@ -335,7 +338,8 @@ export class WbsController {
         // resolved above (a cheap parent-link climb) and are reused for the
         // build below, so the gate adds no duplicate work. Only applies when
         // the WBS DOM is already mounted (a mode switch into WBS must render).
-        const signature = this.buildRenderSignature(cards, rels, context)
+        const columns = this.host.restoreColumns()
+        const signature = this.buildRenderSignature(cards, rels, context, columns)
         const mounted = boardEl.querySelector(':scope > .kap-wbs') !== null
         if (mounted && signature === this.lastRenderSignature) {
             log('Kanban render skipped (wbs): signature unchanged', 'debug')
@@ -602,7 +606,8 @@ export class WbsController {
                 paneGroups: this.buildPaneGroups(cards),
                 paneGrouped: this.distinctTypeCount(cards) > 1,
                 panelCollapsed: this.panelCollapsed,
-                minutesPerDay
+                minutesPerDay,
+                columns
             } satisfies WbsViewModel,
             {
                 onOpen: (card, newTab) => this.host.openCard(card, newTab),
@@ -626,6 +631,11 @@ export class WbsController {
                 onEditStart: (card) => this.promptStartDate(card),
                 onEditDue: (card) => this.promptDueDate(card),
                 onEditProgress: (card) => this.promptProgress(card),
+                getColumns: () => this.host.restoreColumns(),
+                onSetColumns: (selection) => {
+                    this.host.persistColumns(selection)
+                    this.host.refresh()
+                },
                 onExpandAll: () => {
                     this.collapsedNodes.clear()
                     this.host.persistCollapsedNodes([])
@@ -656,7 +666,8 @@ export class WbsController {
             paths: string[]
             childEdges: Map<string, string[]>
             parentEdges: Map<string, string[]>
-        }
+        },
+        columns: readonly WbsColumn[]
     ): string {
         const cardSigs: WbsSignatureCard[] = cards.map((card) => {
             const cache = this.host.app.metadataCache.getFileCache(card.file)
@@ -699,6 +710,7 @@ export class WbsController {
             },
             {
                 collapsedNodes: [...this.collapsedNodes].sort(),
+                columns,
                 panelCollapsed: this.panelCollapsed,
                 paneCollapsed: [...this.paneCollapsed.entries()]
                     .map(([key, collapsed]) => [key, collapsed] as const)

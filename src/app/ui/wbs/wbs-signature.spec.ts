@@ -37,6 +37,7 @@ const emptyContext: WbsSignatureContext = {
 }
 
 const baseView: WbsSignatureView = {
+    columns: ['status', 'start'],
     collapsedNodes: [],
     panelCollapsed: false,
     paneCollapsed: []
@@ -65,6 +66,10 @@ function sig(
 describe('wbsRenderSignature', () => {
     test('identical inputs produce an identical signature', () => {
         expect(sig([card(), card({ key: 'b.md' })])).toBe(sig([card(), card({ key: 'b.md' })]))
+    })
+
+    test('changing WBS columns invalidates the render gate', () => {
+        expect(sig([card()])).not.toBe(sig([card()], emptyContext, { ...baseView, columns: [] }))
     })
 
     test('card order within the list matters (sibling order)', () => {

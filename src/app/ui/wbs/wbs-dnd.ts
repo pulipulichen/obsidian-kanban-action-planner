@@ -2,8 +2,8 @@
  * Pointer-event drag-and-drop for the WBS view (issue #76).
  *
  * Mirrors `CalendarDnd` (one delegated listener set, pointer events for
- * mouse + touch, a 5px move threshold so clicks still open notes, post-drag
- * click swallow). Drag sources are tree rows (`.kap-wbs-row`, minus context
+ * mouse + touch, a 5px move threshold and post-drag
+ * click suppression). Drag sources are tree rows (`.kap-wbs-row`, minus context
  * rows) and left-pane cards (`.kap-wbs-pane-card`); drop targets are tree
  * rows — context rows included (re-parent / set parent) — and the panel
  * (detach a row from its parent). The host validates
@@ -308,17 +308,18 @@ export class WbsDnd {
         const dragWin = this.dragWin
         this.cleanup()
         if (wasDragging) {
-            // Swallow the post-drag click so the row doesn't also open the note.
+            // A drag ending on the same row can still synthesize a click or double-click.
             const controller = new AbortController()
-            dragWin.addEventListener(
-                'click',
-                (ev) => {
-                    ev.stopPropagation()
-                    ev.preventDefault()
-                    controller.abort()
-                },
-                { capture: true, signal: controller.signal }
-            )
+            for (const type of ['click', 'dblclick']) {
+                dragWin.addEventListener(
+                    type,
+                    (event) => {
+                        event.stopPropagation()
+                        event.preventDefault()
+                    },
+                    { capture: true, once: true, signal: controller.signal }
+                )
+            }
             window.setTimeout(() => controller.abort(), 50)
         }
         if (wasDragging && valid && sourceKey && target) {

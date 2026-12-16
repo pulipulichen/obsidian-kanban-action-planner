@@ -309,6 +309,8 @@ import type { TimelineViewState } from './timeline-controller'
 import { WbsController } from './wbs-controller'
 import type { WbsViewState } from './wbs-controller'
 import { WbsDnd } from '../../ui/wbs/wbs-dnd'
+import { readWbsColumns } from '../../ui/wbs/wbs-columns'
+import { RenameNoteModal } from '../../ui/wbs/rename-note-modal'
 import { resolveColor } from '../../services/colors.service'
 import { BoardSelection } from './board-selection'
 import { buildCardMenu, buildStatusMenu, isNewTabEvent } from './card-menu'
@@ -1153,6 +1155,8 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
                         : ''
                 return `${mode}:${this.cardSortDirection()}:${prop}`
             },
+            restoreColumns: () => readWbsColumns(this.viewConfig.get('wbsColumns')),
+            persistColumns: (columns) => this.viewConfig.set('wbsColumns', [...columns]),
             restoreState: () => this.restoreWbsState(),
             persistState: (state) => this.persistWbsState(state),
             restoreCollapsedNodes: () => this.restoreWbsCollapsedNodes(),
@@ -4923,7 +4927,14 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     private showCardMenu(card: KanbanCard, event: MouseEvent, extend?: (menu: Menu) => void): void {
         // liveCard: the menu displays current status/relationships, and its
         // handlers must mutate the live model, not a pre-rebuild ghost.
-        buildCardMenu(this.liveCard(card), this.cardMenuHost, extend).showAtMouseEvent(event)
+        buildCardMenu(
+            this.liveCard(card),
+            this.cardMenuHost,
+            extend,
+            this.wbsMode()
+                ? (target) => new RenameNoteModal(this.app, target.file).open()
+                : undefined
+        ).showAtMouseEvent(event)
     }
 
     /**

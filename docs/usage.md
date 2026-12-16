@@ -1309,7 +1309,7 @@ tasks belong to projects), the out-of-view ancestors still appear as muted **con
 (italic, dashed border, an "outside view" badge) so the hierarchy keeps its shape. Ancestor
 chains are followed through each note's own type configuration (tasks → projects → goals).
 Context rows are display-only (no chips to edit, no dragging them), but they show the
-rollups derived from their in-view descendants, you can click them to open the note, and
+rollups derived from their in-view descendants, you can double-click them to open the note, and
 you can **drop rows onto them** to set a parent. Their chips render **ghosted** to signal
 they are read-only. To set an estimate, a date, or progress on such a note, open the note
 itself, or widen the view's filters so it becomes a regular row. Out-of-view _children_
@@ -1317,8 +1317,16 @@ are not shown.
 A note with **several parents** shows under each of them (marked ⧉). Fold
 and unfold any node with the chevron (**←/→** on a focused row also work, and **↑/↓** move
 between rows). Collapse state is remembered per view, and the two buttons above the tree
-**expand or collapse everything** at once. Click a row to open the note (Ctrl/Cmd-click for
-a new tab).
+**expand or collapse everything** at once. Double-click a row or a **Needs planning** card to
+open its note. Hold Ctrl/Cmd to open it in a new tab, or press Enter on a focused task.
+To rename a task's Markdown file in place, right-click the task and choose **Rename…**.
+Obsidian applies your link-update preferences.
+
+Use **Columns** beside the expand and collapse buttons to choose which fields each tree row
+shows. **Status** and **Start date** are visible by default. The menu also offers **Show all**,
+**Hide all**, and **Reset to default**. Each Base view remembers its own selection. Changes
+inside embedded views apply for that instance. On narrow panes, scroll the tree horizontally
+to reach the selected columns.
 
 **Sibling order follows your plan:** under a common parent, notes with a **planned (start)
 date** come first, chronologically; undated siblings follow, ordered by the view's **Card
@@ -1339,7 +1347,7 @@ work the same way, so you can plan **top-down** (estimate the goal, split it lat
   down the tree (a plain `–` marks notes with no estimate). Editing,
   **Save rolled-up estimate**, and **Distribute estimate to children** all read and write each
   note's **own** property and unit.
-- **Progress**: every row has a progress bar, driven by a **0–100 number** in the progress
+- **Progress**: the Progress column shows a bar, driven by a **0–100 number** in the progress
   property (`progress` by default, configurable in settings). A note without its own progress
   (or at 0) derives the weighted combination of its children (an explicit `0` on a child
   counts, so a parent of all-0% children shows a derived `0%` rather than a blank), and
@@ -1348,7 +1356,7 @@ work the same way, so you can plan **top-down** (estimate the goal, split it lat
   needed: mark 2 of a goal's 4 tasks done and the goal derives 50%.
 - **Dates**: a row with a start date shows its span (start → start + estimate − 1). A parent
   without one shows the span its subtree covers, in italics.
-- **Due dates**: every row also shows a due chip with the countdown (`In 3d`, `2d overdue`,
+- **Due dates**: the Due date column shows a chip with the countdown (`In 3d`, `2d overdue`,
   color-coded by urgency like the board's due countdown). Click it to set or change the due
   date; the dates chip does the same for the planned date.
 

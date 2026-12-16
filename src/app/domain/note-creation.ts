@@ -93,6 +93,13 @@ function firstNonEmpty(...values: Array<string | undefined>): string {
  */
 const ILLEGAL_NAME_CHARS = /[\\/:*?"<>|#^[\]]/g
 
+/** Check a basename without changing what the user typed. */
+export function hasIllegalNoteNameCharacters(name: string): boolean {
+    return (
+        name.search(ILLEGAL_NAME_CHARS) !== -1 || [...name].some((char) => char.charCodeAt(0) < 32)
+    )
+}
+
 /** Make `title` safe to use as a note basename (never returns leading/trailing dots). */
 export function sanitizeNoteName(title: string): string {
     return title
