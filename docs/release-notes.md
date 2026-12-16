@@ -1,5 +1,324 @@
 # Release Notes
 
+## 0.2026.1216 (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+- **plugin:** requires Obsidian 1.13.0 (minAppVersion 1.12.0 -> 1.13.0).
+  The versions.json commit in this series names 1.31.0 as the last release
+  on 1.12.0, so Obsidian 1.12 users keep getting it once both reach main.
+
+### Features
+
+- **build:** fail the build on a lockfile the catalog review cannot parse
+- **build:** make the rule floor check that it is still wired in
+- **build:** refuse commits that loosen the rules instead of fixing the finding
+- **build:** ship curated release notes to the What's new tab and the release body
+- column triage — one-card pass over a board column with carousel status swipes, references [#122](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/122)
+- column triage v2 — status tray, card stack, stamp/confetti animations, references [#170](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/170) [#170](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/170) [#122](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/122)
+- filter aliases for configured properties (scheduled, estimate, progress, order)
+- focus mode — single-card spotlight with timer, references [#119](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/119)
+- keyboard and swipe triage quick actions
+- new notes skip a name prefix or suffix the Starter Kit marks optional
+- optimistic column-triage decisions with instant advance and arrow-up step-back
+- **plugin:** {{now}} stamps an ISO date and time
+- **plugin:** a note type can have no estimate
+- **plugin:** accent stripes or dots on cards from a property
+- **plugin:** accept generic duration syntax in the estimate prompt
+- **plugin:** add a 3:4 cover aspect ratio for game box art
+- **plugin:** add a grouped navigation pane to triage mode
+- **plugin:** add a JQL-lite filter bar to the toolbar
+- **plugin:** add a quick-capture + button to column headers
+- **plugin:** add a WBS view mode with rollups, progress bars and drag re-parenting ([#76](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/76))
+- **plugin:** add compact mode toggle showing title-only cards
+- **plugin:** add inline status control on WBS rows
+- **plugin:** add Knowii community to the what's new dialog and harden it
+- **plugin:** add send to top/bottom card menu actions ([#79](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/79)), references [#17](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/17)
+- **plugin:** add the {{isoyear}} expression token
+- **plugin:** add the Starter Kit's archive tag when archiving a note
+- **plugin:** add WBS due dates, detach by drag and reconciled rendering ([#76](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/76))
+- **plugin:** add/remove relationships from the card menu ([#14](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/14)), references [#13](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/13)
+- **plugin:** agenda mode - a prioritized Overdue / Today / Upcoming list, references [#113](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/113)
+- **plugin:** aggregate what's new dialogs across simultaneously updated plugins
+- **plugin:** align estimate units in fixed slots in the WBS column
+- **plugin:** archive every card of a done column from its header
+- **plugin:** archive grace period and folder-note archiving
+- **plugin:** archiving — move notes to a placeholder folder (M4b, [#7](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/7))
+- **plugin:** auto-advance and scroll-reset in triage mode
+- **plugin:** auto-archive on multiple trigger statuses
+- **plugin:** auto-collapse the scheduling pane when the calendar is narrow
+- **plugin:** calendar drag-to-schedule and drag-to-clear (M5c/M5d)
+- **plugin:** calendar estimate spans, cleaner bars, global properties
+- **plugin:** calendar mode — scheduling panel + grid (M5a/M5b)
+- **plugin:** calendar toolbar (Board/Calendar switch + gear) and readable panel chips
+- **plugin:** cap swimlane height at one screen and add collapsible columns
+- **plugin:** card chip style setting (minimal / tinted / rail)
+- **plugin:** card fields from the Bases view's properties ([#50](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/50), part 3)
+- **plugin:** celebrate completed triage and stop the scroll jump
+- **plugin:** central Note Types settings — define each type's config once, references [#30](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/30)
+- **plugin:** check note types against the Starter Kit
+- **plugin:** clean the Bases property pickers (issue [#8](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/8))
+- **plugin:** color cards by a property, as a background tint or a border, references [#150](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/150)
+- **plugin:** color-coded, scannable property chips on cards
+- **plugin:** column aggregates in the column header
+- **plugin:** command-palette commands for the active Kanban view
+- **plugin:** configurable card presentation (title, fields, cover, wrapping), references [3-#6](https://github.com/3-/issues/6)
+- **plugin:** configurable first day of the week
+- **plugin:** configurable swimlanes (M3, [#2](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/2))
+- **plugin:** configure the ideal week and budget properties per note type, with a weekly alarm property
+- **plugin:** consistent swimlane heights, lane nav buttons, bigger toggle
+- **plugin:** context writes, coloring, and context= embeds
+- **plugin:** core Kanban board with drag/drop and order persistence
+- **plugin:** count time from linked session notes
+- **plugin:** cover fit and aspect ratio options, and image() or list values as covers
+- **plugin:** create cards from the board (quick capture), references [#46](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/46)
+- **plugin:** ctrl-click opens an ideal week note in a new tab, lighter hover outline
+- **plugin:** de-emphasize card field labels, render progress as a bar
+- **plugin:** declare the settings for Obsidian 1.13's settings API
+- **plugin:** defer dates + availability filtering (Next actions)
+- **plugin:** definition-driven columns + ctrl/cmd-click opens new tab
+- **plugin:** delete done notes after a retention period
+- **plugin:** drag cards between status groups in the scheduling panels
+- **plugin:** drag column headers to reorder columns
+- **plugin:** drag on the ideal week grid to draw a block over the covered cells and days
+- **plugin:** drag timeline milestones to another day
+- **plugin:** due countdown badge with selectable position [#62](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/62) [#67](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/67)
+- **plugin:** edit WBS estimates inline on the chip
+- **plugin:** embed a single column or column subset via columns=
+- **plugin:** embed a single swimlane or lane subset via lanes=, references [#128](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/128)
+- **plugin:** embed views in notes with ephemeral mode/filter/height overrides
+- **plugin:** enum quick-set — "Set <property>" card menu ([#52](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/52)), references [#53](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/53) [#13](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/13)
+- **plugin:** filter by any note-type property from the toolbar
+- **plugin:** filter cards by GTD contexts
+- **plugin:** filter the note type name decoration out of card titles
+- **plugin:** fit the ideal week day window to the pane, and global view-mode toggles
+- **plugin:** fold an embedded board to one line with minimized=true
+- **plugin:** folder autocomplete and a tabbed Configure board dialog
+- **plugin:** fully turn off relationship roles set to "None"
+- **plugin:** group swimlanes by a Bases formula/file column ([#50](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/50), part 2)
+- **plugin:** group the calendar scheduling panel by note type and status
+- **plugin:** hand stamping over to the Starter Kit when it runs automation rules
+- **plugin:** hover page-preview in calendar, timeline, and WBS modes
+- **plugin:** ideal week mode over time blocks, with status roles mirrored from the starter kit, references [#172](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/172)
+- **plugin:** ignore links from chosen folders when retention keeps linked notes
+- **plugin:** import the ideal week from the week-planner app and export it back
+- **plugin:** improve timeline mode
+- **plugin:** incremental board refresh + uniform sizing (M6)
+- **plugin:** keep the WBS usable on single-type, filtered and flat views
+- **plugin:** keyboard move, reorder, and menu for cards (a11y)
+- **plugin:** let the due countdown follow the scheduled date
+- **plugin:** local note types — create + recognize without the Starter Kit
+- **plugin:** make Day a first-class calendar range + add Today to the day view
+- **plugin:** mirror every Starter Kit type shown on a mixed board at load
+- **plugin:** mirror Starter Kit status configuration and only-if-empty stamps
+- **plugin:** mirror the Starter Kit's archive configuration
+- **plugin:** mobile-first board with long-press drag (), references [#210](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/210) [#217](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/217)
+- **plugin:** move toolbar controls into menus when a view is narrow
+- **plugin:** multi-select cards + bulk actions
+- **plugin:** native note preview on card hover
+- **plugin:** natural-language date entry in date prompts
+- **plugin:** never lower a stored tracked time without the user
+- **plugin:** note-type profiles, Starter Kit mirroring, and colors
+- **plugin:** note-type-specific archiving (per-type archive folders)
+- **plugin:** offer a note type's own statuses from its Enums in colors, WIP limits, done state, automations and archiving
+- **plugin:** one composite duration format for every estimate display
+- **plugin:** one-click date-window chips beside the filter
+- **plugin:** open related notes in a new tab on ctrl/cmd-click
+- **plugin:** optimistic UI updates for moves and relationships, references [#64](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/64)
+- **plugin:** orange edge for deadline-placed chips in the calendar
+- **plugin:** per-note-type automation rules on status, done, archive and property triggers
+- **plugin:** per-note-type done states counting as 100% in progress rollups, references [#56](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/56)
+- **plugin:** per-note-type estimate property and unit (days or minutes)
+- **plugin:** per-type relationship resolution on mixed boards
+- **plugin:** persist calendar & lane view state across reloads ([#19](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/19))
+- **plugin:** place Unmapped column first by default, configurable per view
+- **plugin:** pointer cursor on calendar grid days to signal click-to-zoom
+- **plugin:** quick capture on a board with no columns
+- **plugin:** quick filter on the ideal week rail
+- **plugin:** refer to the note that holds an embed with `this` in its filter
+- **plugin:** refresh open boards when the Starter Kit's note types change
+- **plugin:** refuse drops into lanes a card cannot move to, with a not-allowed cursor and a notice
+- **plugin:** register Kanban Bases view scaffold and config model
+- **plugin:** relationships, blocked-by & relational filtering (M4)
+- **plugin:** rename the Bases view to "Kanban Action Planner"
+- **plugin:** render unplanned type groups as full-width tabs
+- **plugin:** reorder mode tabs to Board, Calendar, Timeline, WBS, Triage
+- **plugin:** resolve context: filter qualifier to the configured contexts property
+- **plugin:** review:due filter and review badge outside triage
+- **plugin:** rework timeline around start date + estimate
+- **plugin:** scheduling-panel sort + filter; M5 docs (M5e)
+- **plugin:** seed a 1-day estimate when scheduling onto the timeline
+- **plugin:** seed a missing weekly target from the planned blocks
+- **plugin:** set a status by dragging a rail entry between status groups
+- **plugin:** show a cover image on cards from a property or formula
+- **plugin:** show a new card at once while the Base catches up
+- **plugin:** show a red deadline line per timeline row
+- **plugin:** show a what's new dialog once after plugin updates
+- **plugin:** show covers as thumbnails in compact mode
+- **plugin:** show the resize date inside the timeline bar
+- **plugin:** show the triaged column's name top-center in column triage
+- **plugin:** show what's new in a tab instead of a modal dialog
+- **plugin:** single-link relationship properties
+- **plugin:** skip a mirrored stamp rule a user rule already covers
+- **plugin:** soft WIP limits per column
+- **plugin:** sort by Bases formula/file columns ([#50](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/50), part 1)
+- **plugin:** sort cards within a column by a property ([#17](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/17))
+- **plugin:** stabilize horizontal scroll when the Unmapped column toggles
+- **plugin:** start or switch time tracking without the board
+- **plugin:** stronger overdue emphasis on cards
+- **plugin:** surface support CTAs everywhere users can see them
+- **plugin:** targets table, areas grouping and target-follows-planned in the ideal week, references [#172](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/172) [#187](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/187)
+- **plugin:** tasknotes-compatible time entries, per-type tracking properties, and pomodoro mode, references [#172](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/172)
+- **plugin:** time tracking ergonomics - description, chained phases, idle guard, references [#197](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/197) [#199](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/199)
+- **plugin:** timeline view and per-type mixed boards
+- **plugin:** triage "Due for review" scope — spaced repetition ([#57](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/57))
+- **plugin:** triage config modal with property pickers, not free-text ([#53](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/53))
+- **plugin:** triage mode — focused clarify / re-prioritize queue ([#53](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/53)), references [#52](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/52)
+- **plugin:** type-aware triage gating for mixed-type boards ([#53](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/53))
+- **plugin:** type-scoped relationships and parent link on Add card
+- **plugin:** undo and redo, group moves, drawn blocks, cell menu, print, and weekly targets in the ideal week
+- **plugin:** unified calendar showing scheduled and deadline dates together
+- **plugin:** uniform card height and per-note-type card fields
+- **plugin:** visual pomodoro timer with a full-screen variant
+- **plugin:** weekly budget ring on activity and project cards and WBS rows, with lifecycle columns
+- **plugin:** whole-name columns=/lanes= embed terms via an = prefix
+- **plugin:** zoom into a card's children (focus mode)
+- **plugin:** zoom into a single day on the calendar
+- **plugin:** zoom to all descendants (whole subtree)
+- **plugin:** zoom up from a card via its parents badge, references [#74](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/74)
+- scaffold Kanban Action Planner plugin and add implementation plan, references [2-#7](https://github.com/2-/issues/7)
+- time tracking with duration and totalDuration WBS rollup
+
+### Bug Fixes
+
+- **build:** align with the catalog reviewer's archive, ruleset and audit
+- **build:** exclude bun-types alongside @types/bun from the release-age gate
+- **build:** harden the release path from the template
+- **build:** keep severity strings out of the options keptAtError copies
+- **build:** rebuild versions.json from the published releases
+- **build:** spread DEFAULT_BRANDS instead of hand-listing the defaults
+- column triage v2 — final-review hardening, references [#170](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/170)
+- column-triage drop-zone feedback invisible under Obsidian's unlayered button styles, references [#170](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/170)
+- column-triage rails pinned to 30px by Obsidian's unlayered button height, references [#170](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/170)
+- **deps:** move the fast-uri override off the vulnerable line
+- **deps:** pin js-yaml to a version without the CPU-use advisory
+- filter-bar focus ring, swipe outcome badges, column-triage drop targets, references [#122](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/122) [#160](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/160) [#169](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/169) [#170](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/170)
+- **plugin:** a planning date is never a date the Starter Kit stamps
+- **plugin:** a timeline drop no longer invents a 1-day estimate
+- **plugin:** address the review of never lowering tracked time
+- **plugin:** align time from linked notes with the review findings
+- **plugin:** beat Obsidian's button rules without !important or :has
+- **plugin:** blockers may be off-board; only archived ones drop ([#13](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/13))
+- **plugin:** build the folded embed's board once and never draw it before the fold
+- **plugin:** cards moved to another swimlane no longer snap back, and list swimlane properties group correctly
+- **plugin:** check only the features each note type uses
+- **plugin:** check the manual order property that boards really write
+- **plugin:** clamp long card titles to three lines ()
+- **plugin:** clear scorecard warnings (activeDocument, activeLeaf, redundant cast)
+- **plugin:** do not create properties a Starter Kit type does not declare
+- **plugin:** drop a template's blank list items when adding a milestone or tag
+- **plugin:** drop cards for notes deleted outside the board
+- **plugin:** drop view names from the scheduling property descriptions
+- **plugin:** enable mobile support ()
+- **plugin:** enlarge filter clear and help button icons ([#63](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/63))
+- **plugin:** every card reads and writes its own type's dates
+- **plugin:** exact durations in the decision dialog, no recompute claim for asked notes
+- **plugin:** find the note behind `this` in hover previews, transclusions and Canvas, references [#239](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/239)
+- **plugin:** force the context-row chip ghosting past Obsidian's unlayered disabled style, references [#167](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/167)
+- **plugin:** ghost read-only chips on WBS context rows
+- **plugin:** highlight a collapsed column as a drop target while dragging
+- **plugin:** highlight the select-mode toggle when active
+- **plugin:** ideal week edits stretch across days with a real mouse, show at once, and keep the grid steady
+- **plugin:** keep all calendar days visible when days have cards
+- **plugin:** keep an emptied list as [] instead of deleting the property
+- **plugin:** keep fractional day estimates instead of rounding them up
+- **plugin:** keep linked-note time consistent across WBS, rings and timer
+- **plugin:** keep pomodoro records pointing at a note after it is renamed or moved
+- **plugin:** keep the column scroll put on send to top/bottom
+- **plugin:** keep the filter and collapse state per Base view
+- **plugin:** keep the ideal week toolbar in place across the grid and targets faces
+- **plugin:** keep WBS columns aligned on context rows and roll up 0% progress
+- **plugin:** keyboard card menu respects an active multi-selection, references [#129](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/129)
+- **plugin:** lazy covers load once a board that opened unsized lays out
+- **plugin:** lazy covers no longer all load when a board renders hidden
+- **plugin:** let columns expand equally to fill spare board width, references [#73](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/73)
+- **plugin:** log instead of silently dropping note-type writes
+- **plugin:** long columns stay put on changes above, tab switches and embeds
+- **plugin:** lowercase the newsletter line
+- **plugin:** make drag-and-drop work in boards embedded in Canvas, references [#154](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/154)
+- **plugin:** make Esc reliably exit column triage via a keymap scope
+- **plugin:** make the global date property settings reach every mode, references [#113](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/113)
+- **plugin:** match Starter Kit's {{quarter}} placeholder format (Q2, not 2)
+- **plugin:** match the board drag ghost to the card's rendered display mode
+- **plugin:** moved cards no longer snap back, and list-type status properties map to columns
+- **plugin:** name the note type without an article in the Automations and Done state dialogs
+- **plugin:** name the note type without an article in Time from linked notes
+- **plugin:** new Starter Kit types get only the relationships they declare
+- **plugin:** persist discovered statuses so Show empty columns works
+- **plugin:** pluralize relationship property labels in board settings
+- **plugin:** popout-safe element checks and sentence case in three labels
+- **plugin:** re-apply embed overrides when the embed line is edited
+- **plugin:** re-mirror stored Starter Kit note types without an open board
+- **plugin:** read a date with a time zone as the same day everywhere
+- **plugin:** read optional note-type blocks stored as null as absent
+- **plugin:** read the templater 2.27 settings so add card finds folder and file templates
+- **plugin:** recompute tracked time also drops empty time entries
+- **plugin:** redesign triage UI — scrollable, sticky actions, bolder card, references [#65](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/65)
+- **plugin:** refuse an archive move on name collision instead of suffixing
+- **plugin:** reintroduce configurable card title property, references [#50](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/50)
+- **plugin:** remove empty bar under toolbar when nothing selected ([#60](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/60))
+- **plugin:** remove horizontal scrollbar in Configure board dialog
+- **plugin:** render lane and column collapse chevrons at a consistent size
+- **plugin:** resolve community-reviewer lint and deprecation warnings
+- **plugin:** resolve live cards, add write rollbacks and harden the render gate
+- **plugin:** restore overlay focus when the Kanban leaf becomes active again
+- **plugin:** right-click on a multi-card selection acts on the whole selection
+- **plugin:** rotate only the gear icon on hover, not its button
+- **plugin:** run the v2 to v3 settings migration on load
+- **plugin:** second review of never lowering tracked time
+- **plugin:** selected-card highlight applies immediately ([#61](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/61))
+- **plugin:** sentence-case the chip placeholder and countdown copy
+- **plugin:** serialize frontmatter writes per note and re-apply a card move a concurrent writer overwrote
+- **plugin:** show a pointer cursor on every plugin button
+- **plugin:** show the status colors for every note type, not just a new one
+- **plugin:** shrink embeds to content and harden embed write suppression
+- **plugin:** size the WBS expand/collapse-all icons so they stop collapsing to a sliver
+- **plugin:** skip non-markdown regex templates and ask templater from the nearest existing folder
+- **plugin:** source triage props from note types + base formulas, no fallback ([#53](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/53))
+- **plugin:** stop archived/off-board blockers from blocking ([#13](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/13))
+- **plugin:** stop board drags from selecting surrounding note text
+- **plugin:** stop dragged cards snapping back to their old column
+- **plugin:** stop Immer from freezing the shared default settings
+- **plugin:** stopping the timer adds the session to the duration instead of replacing it
+- **plugin:** support public Obsidian releases (minAppVersion 1.12.0)
+- **plugin:** survive a plugin reload without losing the Kanban view
+- **plugin:** tag an archived note only when its move goes ahead
+- **plugin:** the weekly alarm notice fires once per week and lifecycle dates follow each note type
+- **plugin:** touch-friendly drag gestures and popout-window drag support
+- **plugin:** track time in time_spent and total_time_spent by default
+- **plugin:** triage ctrl-click opens in a new tab, processed cards leave the queue, moves no longer snap back
+- **plugin:** triage queue populates on direct open + scope/value highlighting, references [#66](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/66)
+- **plugin:** trust the Starter Kit's status resolution, never guess from other properties
+- **plugin:** use activeDocument for drag ghost + hit-testing
+- **plugin:** window math keeps hidden columns, anchors by key, probes by size
+- **plugin:** write dates in the form their property type asks for
+- **plugin:** write new cards to the board's column property
+- **plugin:** write the Starter Kit's archive date when the planner archives a note
+
+### Performance Improvements
+
+- **plugin:** complete the optimistic model for lane, bulk, triage and card-menu writes
+- **plugin:** gate card-height equalization and patch the triage overlay in place
+- **plugin:** gate WBS renders, cheaper calendar/timeline signatures, config-tab fix, references [issue-#105](https://github.com/issue-/issues/105) [#110](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/110) [#110](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/110)
+- **plugin:** load card covers as they scroll into view, with placeholders
+- **plugin:** memoize WBS rollups and reconcile needs-planning panel groups
+- **plugin:** preserve scroll positions across full-teardown re-renders
+- **plugin:** render calendar/timeline ui-state changes from the cached card set
+- **plugin:** reserve layout space and guard the resize path
+- **plugin:** skip content-identical render passes with a render-signature gate
+- **plugin:** skip the hidden board render during column-triage decisions
+- **plugin:** virtualize long board columns, mounting cards near view
+
 ## 2.16.1 (2026-12-08)
 
 ### Templater folder and file templates work again
