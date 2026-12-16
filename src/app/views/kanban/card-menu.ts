@@ -2,6 +2,7 @@ import { Menu } from 'obsidian'
 import { UNMAPPED_COLUMN_ID } from '../../constants'
 import type { ColumnDef, RelationshipRole } from '../../domain/note-type'
 import type { DateDimension } from '../../domain/calendar'
+import { resolveColor } from '../../services/colors.service'
 import type { RelatedNote } from '../../services/relationships.service'
 import type { KanbanCard } from '../../ui/board/types'
 
@@ -216,12 +217,18 @@ export type StatusMenuHost = Pick<CardMenuHost, 'columnsFor' | 'setCardStatus'>
  */
 export function addStatusMenuItems(menu: Menu, card: KanbanCard, host: StatusMenuHost): void {
     for (const col of host.columnsFor(card)) {
-        menu.addItem((item) =>
-            item
-                .setTitle(`Set status: ${col.label}`)
+        menu.addItem((item) => {
+            const title = createFragment()
+            const dot = title.createSpan({
+                cls: 'kap-menu-status-dot',
+                attr: { 'aria-hidden': 'true' }
+            })
+            dot.setCssStyles({ backgroundColor: resolveColor(col.color) })
+            title.createSpan({ text: `Set status: ${col.label}` })
+            item.setTitle(title)
                 .setChecked(card.statusValue === col.statusValue)
                 .onClick(() => void host.setCardStatus(card, col.statusValue, col.id))
-        )
+        })
     }
     if (card.statusValue !== null) {
         menu.addItem((item) =>

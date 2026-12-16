@@ -1,5 +1,6 @@
 import type { App, TFile } from 'obsidian'
 import { normalizeStatusValue } from '../domain/status'
+import { propertyTypeLookup } from './property-types.service'
 
 /**
  * Frontmatter read/write.
@@ -136,8 +137,8 @@ export function keepListShape(current: unknown, value: unknown): unknown {
 
 /**
  * Write a STATUS value, keeping the property's current shape: a list-shaped
- * status gets `[value]`, a text one `value` (see {@link keepListShape}). The
- * shape is read inside the transaction, from what is on disk. Only status
+ * status gets `[value]`, a text one `value` (see {@link keepListShape}). If
+ * the note has no value yet, use the vault's assigned property type. Only status
  * writes use this (swimlanes use {@link setLaneProperty}); other properties
  * keep {@link setProperty}'s plain write.
  */
@@ -149,7 +150,12 @@ export async function setStatusProperty(
 ): Promise<void> {
     await processFrontMatter(app, file, (fm: Record<string, unknown>) => {
         const key = findKeyCaseInsensitive(fm, propertyName) ?? propertyName
-        fm[key] = keepListShape(fm[key], value)
+        const current = fm[key]
+        fm[key] =
+            (current === undefined || current === null) &&
+            propertyTypeLookup(app)(key) === 'multitext'
+                ? [value]
+                : keepListShape(current, value)
     })
 }
 

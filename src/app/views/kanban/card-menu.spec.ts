@@ -3,6 +3,7 @@ import { TFile } from 'obsidian'
 import type { Menu } from 'obsidian'
 import { UNMAPPED_COLUMN_ID } from '../../constants'
 import type { ColumnDef } from '../../domain/note-type'
+import { columnsFromValues, createDefaultNoteType } from '../../services/note-type.service'
 import type { KanbanCard } from '../../ui/board/types'
 import { buildCardMenu, buildStatusMenu, type CardMenuHost } from './card-menu'
 
@@ -12,6 +13,7 @@ interface MenuItemRecord {
     icon: string
     section: string
     checked: boolean | null
+    statusColors: string[]
     clickHandler: ((evt: MouseEvent | KeyboardEvent) => unknown) | null
     separator?: boolean
 }
@@ -150,6 +152,22 @@ describe('buildStatusMenu — status-only quick menu (issue #98)', () => {
             'Clear status'
         ])
         expect(items.map((i) => i.checked)).toEqual([true, false, null])
+    })
+
+    it('uses the Default profile colors for the view columns and passes the full status on click', () => {
+        const profile = createDefaultNoteType('default', 'Default', 'local')
+        profile.enumProperties['status'] = ['10 - TODO', '20 - Doing', '30 - Waiting']
+        profile.colors.overrides['20 - Doing'] = { kind: 'hex', value: '#4488ff' }
+        const columns = columnsFromValues(['20 - Doing', '10 - TODO'], profile, true)
+        const setCardStatus = mock(() => Promise.resolve())
+        const card = { ...makeCard(), statusValue: null }
+        const items = statusItems(card, makeHost({ columnsFor: () => columns, setCardStatus }))
+
+        expect(items.map((item) => item.title)).toEqual(['Set status: Doing', 'Set status: TODO'])
+        expect(items[0]?.statusColors).toEqual(['#4488ff'])
+        expect(items[0]?.checked).toBe(false)
+        items[0]?.clickHandler?.({} as MouseEvent)
+        expect(setCardStatus).toHaveBeenCalledWith(card, '20 - Doing', '20 - Doing')
     })
 
     it('omits Clear status when the card has no status', () => {

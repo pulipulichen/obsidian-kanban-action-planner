@@ -36,6 +36,23 @@ class MenuMock {
     showAtPosition(_p: { x: number; y: number }): void {}
 }
 
+class MenuTitleFragmentMock {
+    textContent = ''
+    colors: string[] = []
+
+    createSpan(options: { text?: string }): {
+        setCssStyles(styles: { backgroundColor: string }): void
+    } {
+        this.textContent += options.text ?? ''
+        return { setCssStyles: (styles) => this.colors.push(styles.backgroundColor) }
+    }
+}
+
+Object.defineProperty(globalThis, 'createFragment', {
+    configurable: true,
+    value: () => new MenuTitleFragmentMock()
+})
+
 class MenuItemMock {
     title = ''
     icon = ''
@@ -43,8 +60,10 @@ class MenuItemMock {
     checked: boolean | null = null
     clickHandler: ((evt: MouseEvent | KeyboardEvent) => unknown) | null = null
     submenu: MenuMock | null = null
-    setTitle(title: string): this {
-        this.title = title
+    statusColors: string[] = []
+    setTitle(title: string | MenuTitleFragmentMock): this {
+        this.title = typeof title === 'string' ? title : title.textContent
+        this.statusColors = typeof title === 'string' ? [] : title.colors
         return this
     }
     setIcon(icon: string): this {

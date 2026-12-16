@@ -4213,6 +4213,10 @@
         background: var(--background-modifier-border);
     }
 
+    .kap-menu-status-dot {
+        @apply me-2 inline-block h-2.5 w-2.5 shrink-0 rounded-full;
+    }
+
     .kap-root .kap-wbs-status-dot {
         @apply inline-block h-2.5 w-2.5 shrink-0 rounded-full;
         background: var(--background-modifier-border);

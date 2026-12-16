@@ -1682,7 +1682,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
         this.applyChipStyle()
 
         this.availableProperties = this.collectPropertyNames(files)
-        this.statusProperty = this.resolveStatusProperty(files)
+        this.statusProperty = this.resolveStatusProperty()
         this.orderProperty = this.resolveOrderProperty()
         this.dueDateProperty = this.resolveDueDateProperty()
         this.scheduledDateProperty = this.resolveScheduledDateProperty()
@@ -3257,15 +3257,24 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
         this.rebuild()
     }
 
-    private resolveStatusProperty(_files: TFile[]): string | null {
-        const configured = basesPropToName(this.viewConfig.get('statusProperty'))
+    private viewStatusProperty(): string | null {
+        const key = 'statusProperty'
+        return (
+            basesPropToName(this.config.getAsPropertyId(key)) ??
+            basesPropToName(this.viewConfig.get(key))
+        )
+    }
+
+    private resolveStatusProperty(): string | null {
+        const configured = this.viewStatusProperty()
         if (configured) return configured
         if (this.noteType.source === 'starter-kit' && this.noteType.statusProperty) {
             return this.noteType.statusProperty
         }
         return detectStatusProperty(
             this.availableProperties,
-            this.plugin.settings.defaultStatusProperty
+            this.plugin.settings.defaultStatusProperty,
+            readStringArray(this.viewConfig.get('statuses')).length > 0
         )
     }
 
@@ -3390,7 +3399,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     private statusPropertyForFile(file: TFile): string | null {
         const type = this.noteTypeByPath.get(file.path)
         return resolveWriteStatusProperty({
-            viewOverride: basesPropToName(this.viewConfig.get('statusProperty')),
+            viewOverride: this.viewStatusProperty(),
             typeProperty: type ? findNoteType(this.plugin, type.id)?.statusProperty : null,
             isDefaultType: type?.id === DEFAULT_NOTE_TYPE_ID,
             boardProperty: this.statusProperty
@@ -4847,7 +4856,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     private writeStatusPropertyFor(noteType: NoteType): string | null {
         return (
             resolveWriteStatusProperty({
-                viewOverride: basesPropToName(this.viewConfig.get('statusProperty')),
+                viewOverride: this.viewStatusProperty(),
                 typeProperty: noteType.statusProperty,
                 isDefaultType: noteType.id === DEFAULT_NOTE_TYPE_ID,
                 boardProperty: this.statusProperty

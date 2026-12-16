@@ -28,6 +28,12 @@ describe('detectStatusProperty', () => {
         expect(detectStatusProperty(['title', 'task_status'], 'task_status')).toBe('task_status')
     })
 
+    it('seeds the configured property when explicit view columns have no status keys yet', () => {
+        expect(detectStatusProperty(['title', 'date_start'], 'status', true)).toBe('status')
+        expect(detectStatusProperty(['Status'], 'stage', true)).toBe('Status')
+        expect(detectStatusProperty(['title'], '  ', true)).toBeNull()
+    })
+
     it('returns null when nothing matches', () => {
         expect(detectStatusProperty(['title', 'author'])).toBeNull()
     })

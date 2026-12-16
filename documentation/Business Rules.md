@@ -25,7 +25,8 @@ When a new business rule is mentioned:
    The status property is auto-detected: the configured name, else a field literally named
    `status`, else none; never a guess from another field (same rule as the Starter Kit, whose
    explicit status declaration wins when present; a stale guess mirrored by an older version
-   is dropped). The column **set** is defined
+   is dropped). With explicit per-view column values, the configured default property can be
+   written when no note in the view has it yet. The column **set** is defined
    explicitly — precedence: per-view `statuses` list (a **whole-board override** that forces one
    shared set on every lane) → the note type's allowed values → global `defaultStatuses`. On a
    **mixed board with note-type lanes**, the set is resolved **per lane**: each lane carries its

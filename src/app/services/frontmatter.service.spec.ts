@@ -251,6 +251,17 @@ describe('keepListShape / setStatusProperty (issue #219)', () => {
         expect(fm).toEqual({ Progress: ['done'] })
     })
 
+    it('writes a full status as a list when the vault declares the empty property as List', async () => {
+        const fm: Record<string, unknown> = {}
+        const app = Object.assign(stubApp(fm).app, {
+            metadataTypeManager: {
+                getAssignedWidget: (name: string) => (name === 'status' ? 'multitext' : undefined)
+            }
+        })
+        await setStatusProperty(app, file, 'status', '20 - Doing')
+        expect(fm).toEqual({ status: ['20 - Doing'] })
+    })
+
     it('keeps a text status text, and creates a missing one as text', async () => {
         const fm: Record<string, unknown> = { status: 'todo' }
         await setStatusProperty(stubApp(fm).app, file, 'status', 'done')

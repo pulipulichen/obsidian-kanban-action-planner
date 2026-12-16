@@ -1383,8 +1383,10 @@ total is click → Enter. The context menu offers the same (**Set estimate…**,
 **Set progress…**, **Set parent…**), plus everything the card menu has
 elsewhere, including **Set status**, so you can move work through its workflow without
 leaving the tree (the status dot updates instantly). Even faster: **click a row's status
-dot** to open a compact status menu with the note's own status values, the current one
-checked, plus **Clear status**. No right-click needed.
+dot** to open a compact menu with the note's status values and their configured colors.
+The current value is checked. Selecting a status updates the row's dot and the
+**Needs planning** groups immediately. **Clear status** restores the neutral dot and
+moves a task still in the panel to **No status**.
 
 **Re-parenting by drag and drop:** drag a row onto another row to move it under a new parent.
 The wikilink in the relationship property is rewritten for you (whether the link lives on

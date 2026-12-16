@@ -34,18 +34,21 @@ export function resolveWriteStatusProperty(input: {
  * Pick the status property name. Preference order:
  * 1. an explicitly configured name, if present in `propertyNames`;
  * 2. a property named exactly `status` (case-insensitive).
- * Returns `null` when nothing matches: a board never guesses a status from
- * another property (same rule as the Obsidian Starter Kit).
+ * A view with explicit column values can seed the configured property when
+ * neither name is present. A board never guesses from an unrelated property.
  */
 export function detectStatusProperty(
     propertyNames: string[],
-    configured?: string | null
+    configured?: string | null,
+    hasViewColumns = false
 ): string | null {
-    if (configured) {
-        const exact = propertyNames.find((p) => p.toLowerCase() === configured.toLowerCase())
-        if (exact) return exact
-    }
-    return propertyNames.find((p) => p.toLowerCase() === 'status') ?? null
+    const name = configured?.trim()
+    const exact = name && propertyNames.find((p) => p.toLowerCase() === name.toLowerCase())
+    if (exact) return exact
+    return (
+        propertyNames.find((p) => p.toLowerCase() === 'status') ??
+        (hasViewColumns ? name || null : null)
+    )
 }
 
 /** Split a status value into a sort key and a display label. */
