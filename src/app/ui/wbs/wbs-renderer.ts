@@ -42,6 +42,7 @@ export interface WbsRowModel {
     card: KanbanCard | null
     /** The row's display title (card title, or the file name for context rows). */
     title: string
+    /** Full file basename when the displayed title is shortened. */
     fullTitle?: string | undefined
     /** The note path (the DnD/card key). */
     key: string

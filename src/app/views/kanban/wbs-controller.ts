@@ -552,12 +552,13 @@ export class WbsController {
                 ? (this.host.app.vault.getFileByPath(node.parentPath)?.basename ??
                   labelForPath(node.parentPath))
                 : ''
-            const shortTitle = hidePrefix && parentTitle
-                ? childNoteDisplayTitle(fullTitle, parentTitle)
-                : fullTitle
+            const shortTitle =
+                hidePrefix && parentTitle
+                    ? childNoteDisplayTitle(fullTitle, parentTitle)
+                    : fullTitle
             rows.push({
                 card,
-                title: shortTitle !== fullTitle ? shortTitle : (card?.display.title ?? fullTitle),
+                title: node.parentPath ? shortTitle : (card?.display.title ?? fullTitle),
                 fullTitle: shortTitle !== fullTitle ? fullTitle : undefined,
                 key: node.path,
                 parentKey: node.parentPath ?? '',

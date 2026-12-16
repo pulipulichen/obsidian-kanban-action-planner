@@ -40,8 +40,18 @@ jobs:
             - name: Audit dependencies
               run: bun audit --audit-level=high
 
-            - name: Type check
-              run: bun run tsc
+            - name: Build production plugin
+              run: bun run build
+
+            - name: Upload compiled plugin
+              uses: actions/upload-artifact@v4
+              with:
+                  name: obsidian-kanban-action-planner
+                  path: |
+                      dist/main.js
+                      dist/manifest.json
+                      dist/styles.css
+                  if-no-files-found: error
 
             - name: Lint
               run: bun run lint

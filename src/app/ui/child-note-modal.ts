@@ -37,8 +37,10 @@ export class ChildNoteModal extends Modal {
         const cancel = actions.createEl('button', { text: 'Cancel' })
         const another = actions.createEl('button', { text: 'Create & another' })
         const create = actions.createEl('button', { text: 'Create', cls: 'mod-cta' })
+        let composing = false
         const sync = (): void => {
-            const disabled = this.busy || childNoteBasename(input.value, this.parent.basename) === null
+            const disabled =
+                this.busy || childNoteBasename(input.value, this.parent.basename) === null
             create.disabled = disabled
             another.disabled = disabled
             input.disabled = this.busy
@@ -65,7 +67,9 @@ export class ChildNoteModal extends Modal {
                 }
             } catch (reason: unknown) {
                 if (!this.closed) {
-                    error.setText(reason instanceof Error ? reason.message : 'Could not create note.')
+                    error.setText(
+                        reason instanceof Error ? reason.message : 'Could not create note.'
+                    )
                 }
             } finally {
                 this.busy = false
@@ -79,10 +83,16 @@ export class ChildNoteModal extends Modal {
         create.addEventListener('click', () => void submit(false))
         another.addEventListener('click', () => void submit(true))
         input.addEventListener('input', sync)
+        input.addEventListener('compositionstart', () => {
+            composing = true
+        })
+        input.addEventListener('compositionend', () => {
+            composing = false
+        })
         input.addEventListener('keydown', (event) => {
             if (event.key !== 'Enter') return
             event.stopPropagation()
-            if (event.isComposing || event.keyCode === 229) return
+            if (event.isComposing || composing) return
             event.preventDefault()
             if (!event.repeat) void submit(event.ctrlKey || event.metaKey)
         })

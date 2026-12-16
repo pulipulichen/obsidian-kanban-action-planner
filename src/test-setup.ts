@@ -208,6 +208,7 @@ void bunMock.module('obsidian', () => ({
     normalizePath: (path: string): string => path,
     getLinkpath: (link: string): string => link.split('#')[0] ?? link,
     parseYaml: (_yaml: string): unknown => null,
+    stringifyYaml: (value: unknown): string => JSON.stringify(value),
     getFrontMatterInfo: (_content: string) => ({
         exists: false,
         frontmatter: '',

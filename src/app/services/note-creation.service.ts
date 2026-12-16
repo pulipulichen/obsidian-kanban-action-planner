@@ -342,7 +342,8 @@ async function ensureFolder(app: App, folder: string): Promise<void> {
     }
 }
 
-/** Create an explicitly named child with its complete frontmatter in one write.
+/**
+ * Create an explicitly named child with its complete frontmatter in one write.
  * No template, decoration, opening, or intermediate unlinked file is involved.
  */
 export async function createChildNote(

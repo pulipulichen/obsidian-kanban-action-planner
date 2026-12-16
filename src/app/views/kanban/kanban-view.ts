@@ -120,6 +120,7 @@ import type { BaseFilterFacts } from '../../domain/base-filters'
 import {
     buildNoteBasename,
     buildUniquePath,
+    childNoteBasename,
     emptyInheritedDefaults,
     normalizeCreationFolder,
     resolveCreationConfig
@@ -129,7 +130,6 @@ import { resolvePlaceholders } from '../../utils/expressions'
 import type { ExpressionContext } from '../../utils/expressions'
 import { createChildNote, createNote } from '../../services/note-creation.service'
 import { ChildNoteModal } from '../../ui/child-note-modal'
-import { childNoteBasename } from '../../domain/note-creation'
 import type { CreateNoteResult } from '../../services/note-creation.service'
 import { autoTemplatePathFor } from '../../services/templater.service'
 import { CreateNoteModal } from '../../ui/create-note-modal'
@@ -4468,12 +4468,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
         return tags
     }
 
-    /**
-     * Ask for a title, then create the note (issue #46). The properties that make
-     * it land in the clicked column are computed HERE and written by the creation
-     * service AFTER the template, so a template's own status prompt can never win
-     * over the column the user clicked.
-     */
+    /** Create a child of the explicitly selected note (issue #6). */
     private promptChildNote(card: KanbanCard): void {
         const parent = card.file
         const restoreFocus = (): void => {
@@ -4494,16 +4489,23 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
                 if (!basename) throw new Error('Enter a valid note name.')
                 const facts = this.baseFilterFacts()
                 const parentTypeId = await this.targetTypeId(parent)
-                const noteType = this.relationshipTypeForPath(parent.path)
-                const plan = this.planNewCardParentLink(
-                    noteType,
-                    { field: 'parent', title: parent.basename },
-                    { match: { kind: 'found', note: parent }, file: parent },
-                    parentTypeId
-                )
+                let noteType = this.relationshipTypeForPath(parent.path)
+                const planFor = (type: NoteType): ParentLinkPlan =>
+                    this.planNewCardParentLink(
+                        type,
+                        { field: 'parent', title: parent.basename },
+                        { match: { kind: 'found', note: parent }, file: parent },
+                        parentTypeId
+                    )
+                let plan = planFor(noteType)
+                if (plan.kind !== 'link' && noteType.id !== this.noteType.id) {
+                    noteType = this.noteType
+                    plan = planFor(noteType)
+                }
                 if (plan.kind !== 'link') {
                     throw new Error(
-                        parentLinkUnmet(plan) ?? 'No configured parent relationship for this note type.'
+                        parentLinkUnmet(plan) ??
+                            'No configured parent relationship for this note type.'
                     )
                 }
                 // The clicked parent takes precedence over any filter-derived
@@ -4519,10 +4521,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
                 for (const key of Object.keys(listProperties)) {
                     if (parentProperties.has(key.toLowerCase())) delete listProperties[key]
                 }
-                const link = formatWikiLink(
-                    this.app.metadataCache.fileToLinktext(parent, '')
-                )
-                placeParentLink(properties, listProperties, { ...plan, link })
+                placeParentLink(properties, listProperties, plan)
                 const folder = parent.parent?.path ?? ''
                 const file = await createChildNote(
                     this.app,
@@ -4549,6 +4548,12 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
         ).open()
     }
 
+    /**
+     * Ask for a title, then create the note (issue #46). The properties that make
+     * it land in the clicked column are computed HERE and written by the creation
+     * service AFTER the template, so a template's own status prompt can never win
+     * over the column the user clicked.
+     */
     private promptCreateCard(laneId: string, columnId: string): void {
         const noteType = this.noteTypeForLane(laneId)
         const facts = this.baseFilterFacts()
