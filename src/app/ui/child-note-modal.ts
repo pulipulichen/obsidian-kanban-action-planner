@@ -30,7 +30,7 @@ export class ChildNoteModal extends Modal {
         const input = this.contentEl.createEl('input', {
             type: 'text',
             cls: 'kap-text-input',
-            attr: { 'aria-label': 'Note name', spellcheck: 'false' }
+            attr: { 'aria-label': 'Note name', 'spellcheck': 'false' }
         })
         const error = this.contentEl.createDiv({ attr: { role: 'alert' } })
         const actions = this.contentEl.createDiv({ cls: 'kap-date-actions' })

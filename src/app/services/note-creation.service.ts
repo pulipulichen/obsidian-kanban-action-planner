@@ -367,7 +367,11 @@ export async function createChildNote(
     const at = (name: string): string => (folder ? `${folder}/${name}` : name)
     for (let attempt = 0; attempt < 4; attempt++) {
         const path = at(
-            buildUniquePath('', basename, (name) => app.vault.getAbstractFileByPath(at(name)) !== null)
+            buildUniquePath(
+                '',
+                basename,
+                (name) => app.vault.getAbstractFileByPath(at(name)) !== null
+            )
         )
         const claim = claimTemplaterFile(app, path)
         try {
