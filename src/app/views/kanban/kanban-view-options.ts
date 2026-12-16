@@ -409,6 +409,18 @@ export function getKanbanViewOptions(app: App, settings: PluginSettings): BasesA
         },
         {
             type: 'group',
+            displayName: 'WBS',
+            items: [
+                {
+                    type: 'toggle',
+                    key: 'wbsHideParentTitlePrefix',
+                    displayName: 'Hide parent title prefix',
+                    default: true
+                }
+            ]
+        },
+        {
+            type: 'group',
             // Triage mode is entered via the in-view Board / Calendar / Triage
             // switch. The property lists (editable / gating / context) and
             // needs-triage tokens are edited in the **Configure triage** modal (the

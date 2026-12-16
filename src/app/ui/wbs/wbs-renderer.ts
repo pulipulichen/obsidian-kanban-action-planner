@@ -42,6 +42,7 @@ export interface WbsRowModel {
     card: KanbanCard | null
     /** The row's display title (card title, or the file name for context rows). */
     title: string
+    fullTitle?: string | undefined
     /** The note path (the DnD/card key). */
     key: string
     /** The context parent's path — '' for roots (dataset-friendly). */
@@ -446,6 +447,7 @@ function rowSignature(row: WbsRowModel, columns: string): string {
     return JSON.stringify({
         columns,
         t: row.title,
+        ft: row.fullTitle,
         x: row.card === null,
         d: row.depth,
         h: row.hasChildren,
@@ -606,7 +608,11 @@ function buildRowNode(
 
     if (columns.has('status')) renderStatus(el, row, callbacks)
 
-    el.createSpan({ cls: 'kap-wbs-title', text: row.title, attr: { title: row.title } })
+    el.createSpan({
+        cls: 'kap-wbs-title',
+        text: row.title,
+        attr: { title: row.fullTitle ?? row.title }
+    })
     if (row.card === null) {
         el.createSpan({
             cls: 'kap-wbs-context-badge',

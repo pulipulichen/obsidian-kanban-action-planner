@@ -315,3 +315,15 @@ describe('buildCardMenu — time tracking (issue #119)', () => {
         expect(items.some((i) => i.title === 'Start time tracking')).toBe(false)
     })
 })
+
+describe('Create child note (issue #6)', () => {
+    it('routes the shared menu item to the clicked parent', () => {
+        const card = makeCard()
+        const createChildNote = mock((_card: KanbanCard) => {})
+        const items = menuItems(card, makeHost({ createChildNote }))
+        const item = items.find((entry) => entry.title === 'Create child note…')
+        expect(item).toBeDefined()
+        item?.clickHandler?.({} as MouseEvent)
+        expect(createChildNote.mock.calls).toEqual([[card]])
+    })
+})

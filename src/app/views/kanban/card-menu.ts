@@ -12,6 +12,7 @@ import type { KanbanCard } from '../../ui/board/types'
  */
 export interface CardMenuHost {
     openCard(card: KanbanCard, newTab: boolean): void
+    createChildNote?(card: KanbanCard): void
     /**
      * The column set that applies to THIS card — its own note type's vocabulary
      * on mixed boards, so "Set status" never offers a foreign type's values.
@@ -192,6 +193,15 @@ export function buildCardMenu(
     }
     addRelationshipMenuItems(menu, card, host)
     addRelationshipEditItems(menu, card, host)
+    // WBS supplies the item next to Set parent in its own section.
+    if (!noteActions && host.createChildNote) {
+        menu.addItem((item) =>
+            item
+                .setTitle('Create child note…')
+                .setIcon('file-plus')
+                .onClick(() => host.createChildNote?.(card))
+        )
+    }
     extend?.(menu)
     return menu
 }

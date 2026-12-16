@@ -197,3 +197,26 @@ export function applyCoreTemplatePlaceholders(
         }
     )
 }
+
+/** The explicit child name is not decorated or sanitized into a different name. */
+export function childNoteBasename(input: string, parent: string): string | null {
+    const name = input.trim().replace(/\.md$/i, '').trim()
+    if (
+        !name ||
+        name === `${parent} -` ||
+        name.startsWith('.') ||
+        name.endsWith('.') ||
+        hasIllegalNoteNameCharacters(name)
+    ) {
+        return null
+    }
+    return name
+}
+
+/** Shorten only a matching, non-empty suffix of the actual direct parent's basename. */
+export function childNoteDisplayTitle(child: string, parent: string): string {
+    const prefix = `${parent} - `
+    return child.startsWith(prefix) && child.length > prefix.length
+        ? child.slice(prefix.length)
+        : child
+}

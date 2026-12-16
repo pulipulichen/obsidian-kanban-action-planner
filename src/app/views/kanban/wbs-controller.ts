@@ -1,4 +1,5 @@
 import { getAllTags, Notice } from 'obsidian'
+import { childNoteDisplayTitle } from '../../domain/note-creation'
 import type { BudgetRing } from '../../domain/budget'
 import { budgetRing } from '../../domain/budget'
 import type { LifecycleDates } from '../../domain/lifecycle'
@@ -196,6 +197,8 @@ export interface WbsHost {
      * change reorders siblings without touching any card's frontmatter.
      */
     comparatorKey(): string
+    hideParentTitlePrefix(): boolean
+    createChildNote(card: KanbanCard): void
     restoreColumns(): readonly WbsColumn[]
     persistColumns(columns: readonly WbsColumn[]): void
     restoreState(): WbsViewState
@@ -339,7 +342,11 @@ export class WbsController {
         // build below, so the gate adds no duplicate work. Only applies when
         // the WBS DOM is already mounted (a mode switch into WBS must render).
         const columns = this.host.restoreColumns()
-        const signature = this.buildRenderSignature(cards, rels, context, columns)
+        const hidePrefix = this.host.hideParentTitlePrefix()
+        const signature = JSON.stringify([
+            this.buildRenderSignature(cards, rels, context, columns),
+            hidePrefix
+        ])
         const mounted = boardEl.querySelector(':scope > .kap-wbs') !== null
         if (mounted && signature === this.lastRenderSignature) {
             log('Kanban render skipped (wbs): signature unchanged', 'debug')
@@ -540,9 +547,18 @@ export class WbsController {
                 }
             }
             const lifecycle = card ? lifecycleDays(this.host.lifecycleDatesFor(card), today) : null
+            const fullTitle = card?.file.basename ?? labelForPath(node.path)
+            const parentTitle = node.parentPath
+                ? (this.host.app.vault.getFileByPath(node.parentPath)?.basename ??
+                  labelForPath(node.parentPath))
+                : ''
+            const shortTitle = hidePrefix && parentTitle
+                ? childNoteDisplayTitle(fullTitle, parentTitle)
+                : fullTitle
             rows.push({
                 card,
-                title: card?.display.title ?? labelForPath(node.path),
+                title: shortTitle !== fullTitle ? shortTitle : (card?.display.title ?? fullTitle),
+                fullTitle: shortTitle !== fullTitle ? fullTitle : undefined,
                 key: node.path,
                 parentKey: node.parentPath ?? '',
                 depth: node.depth,
@@ -1134,6 +1150,13 @@ export class WbsController {
                     .onClick(() => this.host.addParentRelationship(card))
             )
         }
+        menu.addItem((item) =>
+            item
+                .setTitle('Create child note…')
+                .setIcon('file-plus')
+                .setSection('kap-wbs')
+                .onClick(() => this.host.createChildNote(card))
+        )
         const config = this.host.estimateConfigFor(card)
         // A type without an estimate (issue #232) gets no estimate items.
         if (config) {

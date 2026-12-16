@@ -127,7 +127,9 @@ import {
 import type { ResolvedCreationConfig } from '../../domain/note-creation'
 import { resolvePlaceholders } from '../../utils/expressions'
 import type { ExpressionContext } from '../../utils/expressions'
-import { createNote } from '../../services/note-creation.service'
+import { createChildNote, createNote } from '../../services/note-creation.service'
+import { ChildNoteModal } from '../../ui/child-note-modal'
+import { childNoteBasename } from '../../domain/note-creation'
 import type { CreateNoteResult } from '../../services/note-creation.service'
 import { autoTemplatePathFor } from '../../services/templater.service'
 import { CreateNoteModal } from '../../ui/create-note-modal'
@@ -1155,6 +1157,8 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
                         : ''
                 return `${mode}:${this.cardSortDirection()}:${prop}`
             },
+            hideParentTitlePrefix: () => this.viewConfig.get('wbsHideParentTitlePrefix') !== false,
+            createChildNote: (card) => this.promptChildNote(card),
             restoreColumns: () => readWbsColumns(this.viewConfig.get('wbsColumns')),
             persistColumns: (columns) => this.viewConfig.set('wbsColumns', [...columns]),
             restoreState: () => this.restoreWbsState(),
@@ -4470,6 +4474,81 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
      * service AFTER the template, so a template's own status prompt can never win
      * over the column the user clicked.
      */
+    private promptChildNote(card: KanbanCard): void {
+        const parent = card.file
+        const restoreFocus = (): void => {
+            if (!this.alive) return
+            const key = cssEscapeAttr(parent.path)
+            this.boardEl
+                ?.querySelector<HTMLElement>(`[data-card-key="${key}"]`)
+                ?.focus({ preventScroll: true })
+        }
+        new ChildNoteModal(
+            this.app,
+            parent,
+            async (input) => {
+                if (this.app.vault.getFileByPath(parent.path) !== parent) {
+                    throw new Error('The parent note was removed.')
+                }
+                const basename = childNoteBasename(input, parent.basename)
+                if (!basename) throw new Error('Enter a valid note name.')
+                const facts = this.baseFilterFacts()
+                const parentTypeId = await this.targetTypeId(parent)
+                const noteType = this.relationshipTypeForPath(parent.path)
+                const plan = this.planNewCardParentLink(
+                    noteType,
+                    { field: 'parent', title: parent.basename },
+                    { match: { kind: 'found', note: parent }, file: parent },
+                    parentTypeId
+                )
+                if (plan.kind !== 'link') {
+                    throw new Error(
+                        parentLinkUnmet(plan) ?? 'No configured parent relationship for this note type.'
+                    )
+                }
+                // The clicked parent takes precedence over any filter-derived
+                // parent value, including list-valued and case-variant keys.
+                const properties: Record<string, unknown> = { ...facts.properties }
+                const listProperties: Record<string, string[]> = { ...facts.listProperties }
+                const parentProperties = new Set(
+                    roleProperties(noteType).parent.map((property) => property.toLowerCase())
+                )
+                for (const key of Object.keys(properties)) {
+                    if (parentProperties.has(key.toLowerCase())) delete properties[key]
+                }
+                for (const key of Object.keys(listProperties)) {
+                    if (parentProperties.has(key.toLowerCase())) delete listProperties[key]
+                }
+                const link = formatWikiLink(
+                    this.app.metadataCache.fileToLinktext(parent, '')
+                )
+                placeParentLink(properties, listProperties, { ...plan, link })
+                const folder = parent.parent?.path ?? ''
+                const file = await createChildNote(
+                    this.app,
+                    folder === '/' ? '' : folder,
+                    basename,
+                    properties,
+                    listProperties,
+                    this.creationTags(noteType, facts)
+                )
+                new Notice(`Created “${file.basename}.md”`)
+                if (this.alive) {
+                    if (this.wbsMode()) this.wbs?.hoverExpand(parent.path)
+                    void this.resolveAndRebuild()
+                    // Bases and the metadata cache settle asynchronously. Do not
+                    // fabricate a card that the real query would reject.
+                    window.setTimeout(() => {
+                        if (this.alive && !this.cardsByKey.has(file.path)) {
+                            this.noticeFilteredOut(file.path)
+                        }
+                    }, PENDING_CREATION_TIMEOUT_MS)
+                }
+            },
+            restoreFocus
+        ).open()
+    }
+
     private promptCreateCard(laneId: string, columnId: string): void {
         const noteType = this.noteTypeForLane(laneId)
         const facts = this.baseFilterFacts()
@@ -5691,6 +5770,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     private get cardMenuHost(): CardMenuHost {
         return {
             openCard: (card, newTab) => this.openCard(card, newTab),
+            createChildNote: (card) => this.promptChildNote(card),
             columnsFor: (card) => this.cardColumns(card),
             setCardStatus: async (card, statusValue, columnId) => {
                 await this.setCardStatus(card, statusValue, columnId)

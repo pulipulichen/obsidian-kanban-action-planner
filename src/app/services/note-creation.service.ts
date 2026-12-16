@@ -1,4 +1,4 @@
-import { Notice, TFile, normalizePath } from 'obsidian'
+import { Notice, TFile, normalizePath, stringifyYaml } from 'obsidian'
 import type { App } from 'obsidian'
 import { CORE_TEMPLATES_PLUGIN_ID } from '../constants'
 import {
@@ -340,4 +340,43 @@ async function ensureFolder(app: App, folder: string): Promise<void> {
             // Created concurrently or already exists — ignore and continue.
         }
     }
+}
+
+/** Create an explicitly named child with its complete frontmatter in one write.
+ * No template, decoration, opening, or intermediate unlinked file is involved.
+ */
+export async function createChildNote(
+    app: App,
+    folder: string,
+    basename: string,
+    properties: Record<string, unknown>,
+    listProperties: Record<string, string[]>,
+    tags: string[]
+): Promise<TFile> {
+    const fm = { ...properties }
+    for (const [name, values] of Object.entries(listProperties)) {
+        const key = findKeyCaseInsensitive(fm, name) ?? name
+        fm[key] = mergeList(fm[key], values, false)
+    }
+    if (tags.length > 0) {
+        const key = findKeyCaseInsensitive(fm, 'tags') ?? 'tags'
+        fm[key] = mergeList(fm[key], tags, true)
+    }
+    const content = `---\n${stringifyYaml(fm).trimEnd()}\n---\n`
+    const at = (name: string): string => (folder ? `${folder}/${name}` : name)
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const path = at(
+            buildUniquePath('', basename, (name) => app.vault.getAbstractFileByPath(at(name)) !== null)
+        )
+        const claim = claimTemplaterFile(app, path)
+        try {
+            return await app.vault.create(path, content)
+        } catch (error: unknown) {
+            // Retry only a genuine concurrent name collision.
+            if (attempt === 3 || !app.vault.getAbstractFileByPath(path)) throw error
+        } finally {
+            claim.release([path])
+        }
+    }
+    throw new Error('Could not find an available note name.')
 }
