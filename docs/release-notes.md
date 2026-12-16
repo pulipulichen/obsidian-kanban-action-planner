@@ -1,5 +1,11 @@
 # Release Notes
 
+## 0.2026.12162240 (2026-12-16)
+
+### Bug Fixes
+
+- **plugin:** restore WBS status updates and menu colors ([#7](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/7))
+
 ## 0.2026.12162204 (2026-12-16)
 
 ### Features
