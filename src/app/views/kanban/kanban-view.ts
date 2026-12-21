@@ -6282,6 +6282,12 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
         columnId: string
     ): Promise<boolean> {
         const card = this.liveCard(cardRef)
+        if (statusValue !== card.statusValue && this.statusPropertyFor(card) === null) {
+            new Notice(
+                'Cannot set status: configure a column property in the view or plugin settings.'
+            )
+            return false
+        }
         const laneId = this.laneIdOf(card)
         const destCards = this.columnCards(laneId, columnId).filter((c) => c.key !== card.key)
         return this.applyMove(card, statusValue, laneId, columnId, destCards.length)

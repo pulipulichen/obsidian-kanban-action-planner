@@ -132,7 +132,10 @@ never create a stray column. A board takes its columns, in order of preference, 
 New installations prefill **Default column values** with `10 - 僅記錄`, `20 - 準備中`,
 `30 - 等待中`, `40 - 進行中`, and `50 - 已完成`. Edit, remove, or reorder them in the
 settings. Upgrades preserve saved lists, including an intentionally empty list; no notes
-are modified automatically.
+are modified automatically. When a note has no status property yet, explicitly choosing a
+status in WBS or the card menu creates the configured default property (Text or List as
+assigned in the vault). If no writable column property can be resolved, the status selection
+shows a notice instead of silently doing nothing.
 
 A leading number sets the order and is hidden in the header: `10 Todo`, `20 Doing`,
 `30 Done`. Notes whose status isn't a defined column go to the **Unmapped** column. It's shown

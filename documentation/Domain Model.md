@@ -160,7 +160,10 @@ column rule.
   Starter Kit's rule too). When sourced from the Starter Kit, its explicit status declaration
   wins; the status property's `allowedValues` become the column set. A guessed property
   mirrored by an older version (`rating`, `relationship`, `*_status`, …) is dropped on the next
-  mirror (`isStaleGuessedStatus`).
+  mirror (`isStaleGuessedStatus`). A nonempty effective column vocabulary (view, type, or
+  global) permits creating the configured default status property on explicit selection,
+  even when none of the notes has that key. A status selection with no resolvable property
+  reports a notice and does not change manual order.
 - **Order** (`manual_order` by default) is persisted to the note as a fractional float; new
   positions are midpoints between neighbours (per-column scope).
 - **blocked_by**, **date_scheduled**, **date_due** are property names (configurable) used by
