@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2026.12220031](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.12162240...0.2026.12220031) (2026-12-21)
+
+### Features
+
+* **plugin:** seed WBS progress and default statuses ([#8](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/8), [#9](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/9)) ([df07894](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/df07894c991838e37650b7400d3f195535076661))
+
+### Bug Fixes
+
+* **plugin:** report unresolved WBS status property ([#10](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/10)) ([b06bfa8](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/b06bfa82155c4483c6aa7a2d0a255033fb961fbb))
+
 ## [0.2026.12162240](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.12162204...0.2026.12162240) (2026-12-16)
 
 ### Bug Fixes
@@ -1342,6 +1352,7 @@ Claude-Session: https://claude.ai/code/session_01LM4hi11kohPVqgZNLpjRgh
 
 * **plugin:** match Starter Kit's {{quarter}} placeholder format (Q2, not 2) ([4fde618](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/4fde6185c5956e3f6fd2ca3a9b03e70cf5e16840))
 * **plugin:** persist discovered statuses so Show empty columns works ([cf91b81](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/cf91b81a1b0786e35c73f4885882e2dc33564c62))
+
 
 
 

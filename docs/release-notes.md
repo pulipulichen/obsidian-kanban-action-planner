@@ -1,5 +1,15 @@
 # Release Notes
 
+## 0.2026.12220031 (2026-12-21)
+
+### Features
+
+- **plugin:** seed WBS progress and default statuses ([#8](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/8), [#9](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/9))
+
+### Bug Fixes
+
+- **plugin:** report unresolved WBS status property ([#10](https://github.com/dsebastien/obsidian-kanban-action-planner/issues/10))
+
 ## 0.2026.12162240 (2026-12-16)
 
 ### Bug Fixes
