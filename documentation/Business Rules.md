@@ -25,10 +25,13 @@ When a new business rule is mentioned:
    The status property is auto-detected: the configured name, else a field literally named
    `status`, else none; never a guess from another field (same rule as the Starter Kit, whose
    explicit status declaration wins when present; a stale guess mirrored by an older version
-   is dropped). With explicit per-view column values, the configured default property can be
+   is dropped). With defined column values (view, note type or global), the configured default property can be
    written when no note in the view has it yet. The column **set** is defined
    explicitly — precedence: per-view `statuses` list (a **whole-board override** that forces one
-   shared set on every lane) → the note type's allowed values → global `defaultStatuses`. On a
+   shared set on every lane) → the note type's allowed values → global `defaultStatuses`.
+   Fresh installs seed `10 - 僅記錄`, `20 - 準備中`, `30 - 等待中`, `40 - 進行中`,
+   `50 - 已完成` in order; saved lists (including empty) survive upgrades, and no existing
+   note's status is written by this default (issue #9). On a
    **mixed board with note-type lanes**, the set is resolved **per lane**: each lane carries its
    own type's vocabulary, colors, and WIP limits (Ungrouped lane = the board set; every
    Starter Kit type on the board is mirrored when the board loads, so a lane never borrows
@@ -646,7 +649,7 @@ When a new business rule is mentioned:
     card sort. Row meta (progress bar / dates / due / estimate) sits in **fixed-width
     right-aligned columns** so values align across rows (scannability, owner priority);
     **Columns** lets each view show status, progress, start, due, estimate, tracked time,
-    weekly budget, and lifecycle independently. The default is status and start; an empty
+    weekly budget, and lifecycle independently. The default is status, progress, and start; an empty
     selection hides every optional column. The `wbsColumns` view key follows rule 42 for
     embeds. Narrow splits scroll horizontally to keep the title and selected fields available.
     The Due date column uses the #62 countdown tone ramp and remains click-editable.

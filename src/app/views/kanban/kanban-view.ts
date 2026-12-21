@@ -81,6 +81,7 @@ import type { Board, UnmappedPosition } from '../../domain/board-model'
 import {
     detectStatusProperty,
     normalizeStatusValue,
+    resolveBoardStatusValues,
     resolveWriteStatusProperty,
     splitStatusValue
 } from '../../domain/status'
@@ -3274,7 +3275,7 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
         return detectStatusProperty(
             this.availableProperties,
             this.plugin.settings.defaultStatusProperty,
-            readStringArray(this.viewConfig.get('statuses')).length > 0
+            this.resolveColumnValues().length > 0
         )
     }
 
@@ -3326,17 +3327,22 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     /**
      * The column status values, from a STRONG definition only (never inferred
      * from observed values, which would create stale columns from typos):
-     * the per-view `statuses` list, else the Starter Kit note type's allowed
-     * values, else the global default statuses. When none are defined the board
+     * the per-view `statuses` list, else the note type's allowed
+     * values (Starter Kit first), else the global default statuses. When none are defined the board
      * has no columns and every card sits in Unmapped.
      */
     private resolveColumnValues(): string[] {
-        const viewStatuses = readStringArray(this.viewConfig.get('statuses'))
-        if (viewStatuses.length > 0) return viewStatuses
-        if (this.noteTypeStatusValues && this.noteTypeStatusValues.length > 0) {
-            return this.noteTypeStatusValues
-        }
-        return this.plugin.settings.defaultStatuses
+        const typeValues =
+            this.noteTypeStatusValues && this.noteTypeStatusValues.length > 0
+                ? this.noteTypeStatusValues
+                : this.noteType.id === DEFAULT_NOTE_TYPE_ID
+                  ? null
+                  : this.noteType.columns.map((column) => column.statusValue)
+        return resolveBoardStatusValues(
+            readStringArray(this.viewConfig.get('statuses')),
+            typeValues,
+            this.plugin.settings.defaultStatuses
+        )
     }
 
     // ── Per-type columns on mixed boards ──────────────────────

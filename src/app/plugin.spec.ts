@@ -46,6 +46,27 @@ describe('default settings', () => {
         expectDefaultsNotFrozen()
     })
 
+    test('fresh installations offer the five Chinese statuses in order (issue #9)', async () => {
+        const plugin = createPlugin(null)
+        await plugin.loadSettings()
+        expect(plugin.settings.defaultStatuses).toEqual([
+            '10 - 僅記錄',
+            '20 - 準備中',
+            '30 - 等待中',
+            '40 - 進行中',
+            '50 - 已完成'
+        ])
+    })
+
+    test.each([{ defaultStatuses: [] }, { defaultStatuses: ['30 - Custom', '10 - Other'] }])(
+        'loading a stored status list preserves its values and order (%p)',
+        async ({ defaultStatuses }) => {
+            const plugin = createPlugin({ defaultStatuses })
+            await plugin.loadSettings()
+            expect(plugin.settings.defaultStatuses).toEqual([...defaultStatuses])
+        }
+    )
+
     test('loadSettings with invalid stored data never freezes the shared defaults', async () => {
         // Invalid data falls back to the defaults, the same trap.
         const plugin = createPlugin({ minutesPerDay: 'not a number' })
@@ -80,7 +101,7 @@ describe('default settings', () => {
         one.weekAlarmNotified['2026-W40'] = 'alarm'
         const two = createDefaultSettings()
         expect(two.weekWorkDays).toEqual([0, 1, 2, 3, 4])
-        expect(two.defaultStatuses).toEqual([])
+        expect(two.defaultStatuses).toEqual([...DEFAULT_SETTINGS.defaultStatuses])
         expect(two.weekAlarmNotified).toEqual({})
         expect(DEFAULT_SETTINGS.weekWorkDays).toEqual([0, 1, 2, 3, 4])
     })

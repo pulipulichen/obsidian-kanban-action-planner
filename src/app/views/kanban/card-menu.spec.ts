@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test'
 import { TFile } from 'obsidian'
 import type { Menu } from 'obsidian'
-import { UNMAPPED_COLUMN_ID } from '../../constants'
+import { DEFAULT_STATUSES, UNMAPPED_COLUMN_ID } from '../../constants'
 import type { ColumnDef } from '../../domain/note-type'
 import { columnsFromValues, createDefaultNoteType } from '../../services/note-type.service'
 import type { KanbanCard } from '../../ui/board/types'
@@ -168,6 +168,26 @@ describe('buildStatusMenu — status-only quick menu (issue #98)', () => {
         expect(items[0]?.checked).toBe(false)
         items[0]?.clickHandler?.({} as MouseEvent)
         expect(setCardStatus).toHaveBeenCalledWith(card, '20 - Doing', '20 - Doing')
+    })
+
+    it('offers the fresh-install Chinese statuses without setting an unset note (issue #9)', () => {
+        const profile = createDefaultNoteType('default', 'Default', 'local')
+        const columns = columnsFromValues(DEFAULT_STATUSES, profile, true)
+        const setCardStatus = mock(() => Promise.resolve())
+        const card = { ...makeCard(), statusValue: null }
+        const items = statusItems(card, makeHost({ columnsFor: () => columns, setCardStatus }))
+
+        expect(items.map((item) => item.title)).toEqual([
+            'Set status: 僅記錄',
+            'Set status: 準備中',
+            'Set status: 等待中',
+            'Set status: 進行中',
+            'Set status: 已完成'
+        ])
+        expect(items.every((item) => item.checked === false)).toBe(true)
+        expect(setCardStatus).not.toHaveBeenCalled()
+        items[3]?.clickHandler?.({} as MouseEvent)
+        expect(setCardStatus).toHaveBeenCalledWith(card, '40 - 進行中', '40 - 進行中')
     })
 
     it('omits Clear status when the card has no status', () => {

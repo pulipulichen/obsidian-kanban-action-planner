@@ -5,10 +5,11 @@ import {
     detectStatusProperty,
     normalizeStatusValue,
     resolveColumnId,
+    resolveBoardStatusValues,
     resolveWriteStatusProperty,
     splitStatusValue
 } from './status'
-import { UNMAPPED_COLUMN_ID } from '../constants'
+import { DEFAULT_STATUSES, UNMAPPED_COLUMN_ID } from '../constants'
 
 describe('detectStatusProperty', () => {
     it('prefers an exact configured property (case-insensitive)', () => {
@@ -36,6 +37,23 @@ describe('detectStatusProperty', () => {
 
     it('returns null when nothing matches', () => {
         expect(detectStatusProperty(['title', 'author'])).toBeNull()
+    })
+})
+
+describe('resolveBoardStatusValues (issue #9)', () => {
+    const defaults = [...DEFAULT_STATUSES]
+
+    it('uses the default statuses when no view or type supplies values', () => {
+        expect(resolveBoardStatusValues([], null, defaults)).toEqual(defaults)
+        expect(resolveBoardStatusValues([], [], defaults)).toEqual(defaults)
+        expect(detectStatusProperty(['title'], 'status', defaults.length > 0)).toBe('status')
+        expect(normalizeStatusValue(undefined)).toBeNull()
+    })
+
+    it('preserves the view override and the note type vocabulary before global defaults', () => {
+        expect(resolveBoardStatusValues(['View'], ['Type'], defaults)).toEqual(['View'])
+        expect(resolveBoardStatusValues([], ['Type'], defaults)).toEqual(['Type'])
+        expect(resolveBoardStatusValues([], null, [])).toEqual([])
     })
 })
 

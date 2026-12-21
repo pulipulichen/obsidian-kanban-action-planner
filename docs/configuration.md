@@ -126,8 +126,13 @@ Columns are **defined**, never guessed from the values in your notes, so a typo 
 never create a stray column. A board takes its columns, in order of preference, from:
 
 1. the per-view **Column values** list (**Configure view → Columns**), then
-2. the **Obsidian Starter Kit** note type's allowed status values (if installed), then
+2. the note type's allowed status values (including **Obsidian Starter Kit** values when installed), then
 3. the global **Default column values** list (plugin settings, one per line).
+
+New installations prefill **Default column values** with `10 - 僅記錄`, `20 - 準備中`,
+`30 - 等待中`, `40 - 進行中`, and `50 - 已完成`. Edit, remove, or reorder them in the
+settings. Upgrades preserve saved lists, including an intentionally empty list; no notes
+are modified automatically.
 
 A leading number sets the order and is hidden in the header: `10 Todo`, `20 Doing`,
 `30 Done`. Notes whose status isn't a defined column go to the **Unmapped** column. It's shown

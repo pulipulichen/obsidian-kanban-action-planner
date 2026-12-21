@@ -171,11 +171,13 @@ your notes, so a typo never creates a stray column. A board takes its columns, i
 preference, from:
 
 1. the **Column values** list in the view settings, or
-2. the note type's allowed status values from the **Obsidian Starter Kit** (if installed), or
+2. the note type's allowed status values (including **Obsidian Starter Kit** values when installed), or
 3. the **Default column values** list in the plugin settings.
 
-If none are defined, every card sits in the **Unmapped** column. That's the starting point
-until you define your statuses.
+New installations start with five editable default statuses: `10 - 僅記錄`, `20 - 準備中`,
+`30 - 等待中`, `40 - 進行中`, and `50 - 已完成`. Existing saved lists (including empty ones)
+are retained. Notes without a status remain unmapped until a status is explicitly assigned.
+If no columns are defined, every card sits in the **Unmapped** column.
 
 - Values can carry a numeric prefix to control order. `10 Todo`, `20 Doing`, `30 Done` show
   in that order, and the number is hidden on the column header.
@@ -1323,8 +1325,8 @@ To rename a task's Markdown file in place, right-click the task and choose **Ren
 Obsidian applies your link-update preferences.
 
 Use **Columns** beside the expand and collapse buttons to choose which fields each tree row
-shows. **Status** and **Start date** are visible by default. The menu also offers **Show all**,
-**Hide all**, and **Reset to default**. Each Base view remembers its own selection. Changes
+shows. **Status**, **Progress**, and **Start date** are visible by default. The menu also offers
+**Show all**, **Hide all**, and **Reset to default**. Each Base view remembers its own selection. Changes
 inside embedded views apply for that instance. On narrow panes, scroll the tree horizontally
 to reach the selected columns.
 

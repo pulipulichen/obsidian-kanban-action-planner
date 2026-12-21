@@ -23,6 +23,7 @@ import {
     DEFAULT_REVIEWED_DATE_PROPERTY,
     DEFAULT_SCHEDULED_DATE_PROPERTY,
     DEFAULT_STATUS_PROPERTY,
+    DEFAULT_STATUSES,
     DEFAULT_TOTAL_DURATION_PROPERTY,
     DEFAULT_TIME_ENTRIES_PROPERTY,
     DEFAULT_LAST_SESSION_PROPERTY,
@@ -413,7 +414,7 @@ export function createDefaultSettings(): PluginSettings {
         retentionKeepLinked: true,
         retentionIgnoreLinksFrom: [],
         autoNormalizeOrder: true,
-        defaultStatuses: [],
+        defaultStatuses: [...DEFAULT_STATUSES],
         noteTypes: []
     }
 }

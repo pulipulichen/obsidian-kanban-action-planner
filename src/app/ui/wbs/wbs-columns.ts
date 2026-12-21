@@ -11,7 +11,7 @@ export const WBS_COLUMNS = [
 
 export type WbsColumn = (typeof WBS_COLUMNS)[number][0]
 
-export const DEFAULT_WBS_COLUMNS: readonly WbsColumn[] = ['status', 'start']
+export const DEFAULT_WBS_COLUMNS: readonly WbsColumn[] = ['status', 'progress', 'start']
 
 /** An explicit empty list means hide all. Preserve the rendered order. */
 export function readWbsColumns(value: unknown): readonly WbsColumn[] {

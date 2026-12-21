@@ -23,6 +23,14 @@ export const CSS_ROOT_CLASS = 'kap-root'
 
 /** Default frontmatter property names (configurable in settings / per view). */
 export const DEFAULT_STATUS_PROPERTY = 'status'
+/** Initial column values for a new installation (issue #9). */
+export const DEFAULT_STATUSES = [
+    '10 - 僅記錄',
+    '20 - 準備中',
+    '30 - 等待中',
+    '40 - 進行中',
+    '50 - 已完成'
+] as const
 export const DEFAULT_ORDER_PROPERTY = 'manual_order'
 export const DEFAULT_BLOCKED_BY_PROPERTY = 'blocked_by'
 export const DEFAULT_SCHEDULED_DATE_PROPERTY = 'date_scheduled'
