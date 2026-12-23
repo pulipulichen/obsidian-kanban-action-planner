@@ -1506,7 +1506,8 @@ export class WbsController {
             `Set start date — ${card.display.title}`,
             current ? toDateKey(current) : '',
             (isoDate) => void this.writeDate(card, property, isoDate),
-            this.host.firstDayOfWeek()
+            this.host.firstDayOfWeek(),
+            true
         ).open()
     }
 
@@ -1519,7 +1520,8 @@ export class WbsController {
             `Set due date — ${card.display.title}`,
             current ? toDateKey(current) : '',
             (isoDate) => void this.writeDate(card, property, isoDate),
-            this.host.firstDayOfWeek()
+            this.host.firstDayOfWeek(),
+            true
         ).open()
     }
 

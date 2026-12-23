@@ -2215,7 +2215,7 @@
     }
 
     .kap-date-actions {
-        @apply flex items-center justify-end gap-2 mt-4;
+        @apply flex flex-wrap items-center justify-end gap-2 mt-4;
     }
 
     /* Clear sits on the left; Cancel / Set on the right. */

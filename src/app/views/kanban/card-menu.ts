@@ -116,18 +116,16 @@ export function buildCardMenu(
     const menu = new Menu()
     menu.addItem((item) =>
         item
-            .setTitle(noteActions ? 'Open in new window' : 'Open note')
+            .setTitle('Open note')
             .setIcon('file')
             .onClick(() => host.openCard(card, false))
     )
-    if (!noteActions) {
-        menu.addItem((item) =>
-            item
-                .setTitle('Open in new tab')
-                .setIcon('lucide-external-link')
-                .onClick(() => host.openCard(card, true))
-        )
-    }
+    menu.addItem((item) =>
+        item
+            .setTitle('Open in new tab')
+            .setIcon('lucide-external-link')
+            .onClick(() => host.openCard(card, true))
+    )
     if (noteActions) {
         menu.addItem((item) =>
             item

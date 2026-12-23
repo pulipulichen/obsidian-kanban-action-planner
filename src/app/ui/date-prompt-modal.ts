@@ -1,6 +1,6 @@
 import { Modal } from 'obsidian'
 import type { App } from 'obsidian'
-import { toDateKey } from '../domain/calendar'
+import { addDays, toDateKey } from '../domain/calendar'
 import { formatNaturalDatePreview, parseNaturalDate } from '../domain/natural-date'
 
 /**
@@ -18,7 +18,8 @@ export class DatePromptModal extends Modal {
         private readonly heading: string,
         private readonly initial: string,
         private readonly onSubmit: (isoDate: string | null) => void,
-        private readonly firstDayOfWeek: number = 1
+        private readonly firstDayOfWeek: number = 1,
+        private readonly showRelativeDays = false
     ) {
         super(app)
     }
@@ -72,6 +73,21 @@ export class DatePromptModal extends Modal {
                 this.onSubmit(null)
                 this.close()
             })
+        }
+        if (this.showRelativeDays) {
+            const shortcuts = [
+                { label: 'Yesterday', offset: -1 },
+                { label: 'Today', offset: 0 },
+                { label: 'Tomorrow', offset: 1 }
+            ]
+            for (const { label, offset } of shortcuts) {
+                const button = actions.createEl('button', { text: label })
+                button.addEventListener('click', () => {
+                    input.value = toDateKey(addDays(new Date(), offset))
+                    nlInput.value = ''
+                    updateHint()
+                })
+            }
         }
         const cancel = actions.createEl('button', { text: 'Cancel' })
         cancel.addEventListener('click', () => this.close())

@@ -1830,3 +1830,6 @@ Markdown)`, `Export ideal week (JSON)`, `Export ideal week (Markdown)`); the for
     per-type default is plugin-owned (editable on Starter Kit types, untouched by the mirror)
     and saved when its field is left, not per keystroke. No automation trigger fires on a
     retention delete.
+
+
+84. **WBS note navigation and relative dates (fork issues #13 and #14).** Default to a separate window, with a notice and new-tab fallback; explicit new-tab actions override the setting. Current-tab mode alone may replace the WBS. Relative date buttons use local calendar days and only stage a value; Set commits it, while Cancel or dismissal leaves the stored date unchanged.

@@ -156,3 +156,11 @@ describe('bucketByDay', () => {
         expect([...map.keys()]).toHaveLength(2)
     })
 })
+
+test('relative date shortcuts use local days across month and year boundaries', () => {
+    const first = new Date(2027, 0, 1, 0, 5)
+    expect(toDateKey(addDays(first, -1))).toBe('2026-12-31')
+    expect(toDateKey(addDays(first, 0))).toBe('2027-01-01')
+    expect(toDateKey(addDays(first, 1))).toBe('2027-01-02')
+    expect(toDateKey(addDays(new Date(2028, 1, 29, 23, 55), 1))).toBe('2028-03-01')
+})

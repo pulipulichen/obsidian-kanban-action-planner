@@ -1094,10 +1094,15 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
             rebuild: () => this.rebuild(),
             refresh: () => this.applyFilterAndRender(),
             isWbsMode: () => this.wbsMode(),
-            openCard: (card) => void openWbsNote(this.app.workspace, card.file),
-            openPath: (path) => {
+            openCard: (card, newTab) => this.openCard(card, newTab),
+            openPath: (path, newTab) => {
                 const file = this.app.vault.getFileByPath(path)
-                if (file) void openWbsNote(this.app.workspace, file)
+                if (file)
+                    void openWbsNote(
+                        this.app.workspace,
+                        file,
+                        newTab ? 'tab' : this.plugin.settings.wbsNoteOpenMode
+                    )
             },
             showCardMenu: (card, event, extend) => this.showCardMenu(card, event, extend),
             showStatusMenu: (card, event) => this.showStatusMenu(card, event),
@@ -3771,7 +3776,11 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
 
     private openCard(card: KanbanCard, newTab: boolean): void {
         if (this.wbsMode()) {
-            void openWbsNote(this.app.workspace, card.file)
+            void openWbsNote(
+                this.app.workspace,
+                card.file,
+                newTab ? 'tab' : this.plugin.settings.wbsNoteOpenMode
+            )
             return
         }
         void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(card.file)
@@ -6285,7 +6294,12 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     private openRelated(note: RelatedNote, newTab: boolean): void {
         const file = this.app.vault.getFileByPath(note.key)
         if (!file) return
-        if (this.wbsMode()) void openWbsNote(this.app.workspace, file)
+        if (this.wbsMode())
+            void openWbsNote(
+                this.app.workspace,
+                file,
+                newTab ? 'tab' : this.plugin.settings.wbsNoteOpenMode
+            )
         else void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(file)
     }
 

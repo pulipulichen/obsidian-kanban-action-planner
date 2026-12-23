@@ -109,6 +109,12 @@ const WEEKDAY_OPTIONS: Record<string, string> = Object.fromEntries(
     WEEKDAY_NAMES.map((name, day) => [String(day), name])
 )
 
+const WBS_OPEN_OPTIONS: Record<PluginSettings['wbsNoteOpenMode'], string> = {
+    window: 'Separate window (default)',
+    tab: 'New tab',
+    current: 'Current tab'
+}
+
 const CHIP_STYLE_OPTIONS: Record<PluginSettings['cardChipStyle'], string> = {
     minimal: 'Minimal (no fills)',
     tinted: 'Tinted (color-filled)',
@@ -755,6 +761,15 @@ export class KanbanActionPlannerSettingTab extends PluginSettingTab {
                         }
                     },
                     {
+                        name: 'WBS note opening',
+                        desc: 'Where WBS opens notes. Separate windows fall back to a new tab when unavailable.',
+                        control: {
+                            type: 'dropdown',
+                            key: 'wbsNoteOpenMode',
+                            options: WBS_OPEN_OPTIONS
+                        }
+                    },
+                    {
                         name: 'Card chip style',
                         desc: 'How property values render on cards. Minimal: a clean stat list, no fills. Tinted: color-filled pills (a heatmap). Rail: neutral pills with a colored edge.',
                         control: {
@@ -1090,6 +1105,18 @@ export class KanbanActionPlannerSettingTab extends PluginSettingTab {
                     scope: 'full'
                 }
             }
+            case 'wbsNoteOpenMode': {
+                if (typeof value !== 'string' || !Object.hasOwn(WBS_OPEN_OPTIONS, value)) {
+                    throw new Error(`Setting "${key}" expects one of the listed locations.`)
+                }
+                const mode = value as PluginSettings['wbsNoteOpenMode']
+                return {
+                    apply: (draft) => {
+                        draft.wbsNoteOpenMode = mode
+                    },
+                    scope: 'chrome'
+                }
+            }
             case 'cardChipStyle': {
                 if (typeof value !== 'string' || !Object.hasOwn(CHIP_STYLE_OPTIONS, value)) {
                     throw new Error(`Setting "${key}" expects one of the listed styles.`)
@@ -1173,6 +1200,7 @@ export class KanbanActionPlannerSettingTab extends PluginSettingTab {
             NUMBER_SETTINGS.some((setting) => setting.key === key) ||
             Object.hasOwn(TOGGLE_SCOPES, key) ||
             key === 'defaultContextsProperty' ||
+            key === 'wbsNoteOpenMode' ||
             key === 'cardChipStyle' ||
             key === 'dueCountdownStyle'
         )

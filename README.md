@@ -44,6 +44,8 @@ Or into a Gantt-style timeline that places each card by its start date and estim
 
 ![Timeline mode](docs/images/timeline.png)
 
+In plugin settings, **WBS note opening** selects separate window (default), new tab, or current tab. WBS date dialogs offer Yesterday, Today and Tomorrow; apply the chosen date with Set.
+
 Break the same work down as a WBS tree. Estimates, progress, and dates roll up the hierarchy (own values win, the rest derives from the children):
 
 ![WBS mode](docs/images/wbs.png)

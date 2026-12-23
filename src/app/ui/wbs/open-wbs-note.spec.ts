@@ -23,3 +23,30 @@ it('falls back to a new tab instead of the WBS leaf when popout fails', async ()
     expect(getLeaf.mock.calls).toEqual([['window'], ['tab']])
     expect(openFile.mock.calls).toEqual([[file]])
 })
+
+it('opens directly in a new tab when selected', async () => {
+    const file = new TFile()
+    const openFile = mock((_file: TFile) => Promise.resolve())
+    const getLeaf = mock((_type: string) => ({ openFile }))
+    await openWbsNote({ getLeaf } as unknown as Workspace, file, 'tab')
+    expect(getLeaf.mock.calls).toEqual([['tab']])
+    expect(openFile.mock.calls).toEqual([[file]])
+})
+
+it('opens in the current tab only when selected', async () => {
+    const file = new TFile()
+    const openFile = mock((_file: TFile) => Promise.resolve())
+    const getLeaf = mock((_type: string | boolean) => ({ openFile }))
+    await openWbsNote({ getLeaf } as unknown as Workspace, file, 'current')
+    expect(getLeaf.mock.calls).toEqual([[false]])
+    expect(openFile.mock.calls).toEqual([[file]])
+})
+
+it('does not navigate the current leaf if both separate locations fail', async () => {
+    const file = new TFile()
+    const getLeaf = mock((_type: string) => {
+        throw new Error('Unavailable')
+    })
+    await openWbsNote({ getLeaf } as unknown as Workspace, file)
+    expect(getLeaf.mock.calls).toEqual([['window'], ['tab']])
+})
