@@ -1320,8 +1320,11 @@ A note with **several parents** shows under each of them (marked ⧉). Fold
 and unfold any node with the chevron (**←/→** on a focused row also work, and **↑/↓** move
 between rows). Collapse state is remembered per view, and the two buttons above the tree
 **expand or collapse everything** at once. Double-click a row or a **Needs planning** card to
-open its note. Hold Ctrl/Cmd to open it in a new tab, or press Enter on a focused task.
-To rename a task's Markdown file in place, right-click the task and choose **Rename…**.
+open its note in a separate window, or press Enter on a focused task. On platforms without
+popout support, a new tab keeps the WBS intact. Click a task to select it, then press **F2**
+to rename, **F10** to create a child note, or **Delete** to open the deletion confirmation.
+The same actions remain available in the context menu. Child notes are kept when deleting
+a parent.
 Obsidian applies your link-update preferences.
 
 Use **Columns** beside the expand and collapse buttons to choose which fields each tree row
@@ -1366,7 +1369,7 @@ work the same way, so you can plan **top-down** (estimate the goal, split it lat
 node and use **Save rolled-up estimate (Nd)** or **Save rolled-up progress (N%)** to write the derived
 value into the note. The estimate chip's inline editor and the **Set estimate…** /
 **Set progress…** dialogs pre-fill the derived value too, so adopting a rollup is
-click → **Enter** (or open → **Set**). Because an own value _replaces_ its
+click → **Enter** (or open → **Set**). The progress dialog also offers **100%** to save and close immediately. Because an own value _replaces_ its
 subtree's contribution (it never adds to it), saving a rollup never double-counts.
 
 **Top-down estimating:** right-click a node that has an estimate and children and choose

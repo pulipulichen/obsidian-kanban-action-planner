@@ -10,6 +10,7 @@ import {
     setIcon,
     TFile
 } from 'obsidian'
+import { openWbsNote } from '../../ui/wbs/open-wbs-note'
 import { offsetTopWithin } from '../../utils/offset-top'
 import { summarizeBoard } from '../../domain/embed-summary'
 import type {
@@ -1093,10 +1094,10 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
             rebuild: () => this.rebuild(),
             refresh: () => this.applyFilterAndRender(),
             isWbsMode: () => this.wbsMode(),
-            openCard: (card, newTab) => this.openCard(card, newTab),
-            openPath: (path, newTab) => {
+            openCard: (card) => void openWbsNote(this.app.workspace, card.file),
+            openPath: (path) => {
                 const file = this.app.vault.getFileByPath(path)
-                if (file) void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(file)
+                if (file) void openWbsNote(this.app.workspace, file)
             },
             showCardMenu: (card, event, extend) => this.showCardMenu(card, event, extend),
             showStatusMenu: (card, event) => this.showStatusMenu(card, event),
@@ -1159,7 +1160,9 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
                 return `${mode}:${this.cardSortDirection()}:${prop}`
             },
             hideParentTitlePrefix: () => this.viewConfig.get('wbsHideParentTitlePrefix') !== false,
-            createChildNote: (card) => this.promptChildNote(card),
+            createChildNote: (card) => this.promptChildNote(this.liveCard(card)),
+            renameNote: (card) => this.renameWbsNote(this.liveCard(card)),
+            deleteNote: (card) => this.confirmDeleteWbsNote(this.liveCard(card)),
             restoreColumns: () => readWbsColumns(this.viewConfig.get('wbsColumns')),
             persistColumns: (columns) => this.viewConfig.set('wbsColumns', [...columns]),
             restoreState: () => this.restoreWbsState(),
@@ -3767,6 +3770,10 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
     // ── Actions ───────────────────────────────────────────────
 
     private openCard(card: KanbanCard, newTab: boolean): void {
+        if (this.wbsMode()) {
+            void openWbsNote(this.app.workspace, card.file)
+            return
+        }
         void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(card.file)
     }
 
@@ -5032,11 +5039,15 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
             extend,
             this.wbsMode()
                 ? {
-                      rename: (target) => new RenameNoteModal(this.app, target.file).open(),
+                      rename: (target) => this.renameWbsNote(target),
                       deleteNote: (target) => this.confirmDeleteWbsNote(target)
                   }
                 : undefined
         ).showAtMouseEvent(event)
+    }
+
+    private renameWbsNote(card: KanbanCard): void {
+        new RenameNoteModal(this.app, card.file).open()
     }
 
     private confirmDeleteWbsNote(card: KanbanCard): void {
@@ -6273,7 +6284,9 @@ export class KanbanActionPlannerView extends BasesView implements HoverParent {
 
     private openRelated(note: RelatedNote, newTab: boolean): void {
         const file = this.app.vault.getFileByPath(note.key)
-        if (file) void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(file)
+        if (!file) return
+        if (this.wbsMode()) void openWbsNote(this.app.workspace, file)
+        else void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(file)
     }
 
     private async setCardStatus(

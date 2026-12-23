@@ -199,6 +199,8 @@ export interface WbsHost {
     comparatorKey(): string
     hideParentTitlePrefix(): boolean
     createChildNote(card: KanbanCard): void
+    renameNote(card: KanbanCard): void
+    deleteNote(card: KanbanCard): void
     restoreColumns(): readonly WbsColumn[]
     persistColumns(columns: readonly WbsColumn[]): void
     restoreState(): WbsViewState
@@ -631,6 +633,9 @@ export class WbsController {
                 onOpenPath: (path, newTab) => this.host.openPath(path, newTab),
                 onContextMenu: (card, event) =>
                     this.host.showCardMenu(card, event, (menu) => this.extendCardMenu(menu, card)),
+                onRename: (card) => this.host.renameNote(card),
+                onCreateChild: (card) => this.host.createChildNote(card),
+                onDelete: (card) => this.host.deleteNote(card),
                 onStatusDot: (card, event) => this.host.showStatusMenu(card, event),
                 onToggleNode: (key) => this.toggleNode(key),
                 onTogglePanel: () => {

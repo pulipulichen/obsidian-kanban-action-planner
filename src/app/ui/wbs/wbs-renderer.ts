@@ -19,6 +19,7 @@
  */
 
 import { Menu, setIcon } from 'obsidian'
+import { handleWbsShortcut } from './wbs-shortcuts'
 import { DEFAULT_WBS_COLUMNS, readWbsColumns, WBS_COLUMNS } from './wbs-columns'
 import type { WbsColumn } from './wbs-columns'
 import { renderGroupHeader } from '../calendar/calendar-renderer'
@@ -157,6 +158,9 @@ export interface WbsCallbacks {
     /** Open a context row's note (no card exists for it in the result set). */
     onOpenPath: (path: string, newTab: boolean) => void
     onContextMenu: (card: KanbanCard, event: MouseEvent) => void
+    onRename: (card: KanbanCard) => void
+    onCreateChild: (card: KanbanCard) => void
+    onDelete: (card: KanbanCard) => void
     /** Status dot clicked (issue #98) — open the status quick menu. */
     onStatusDot: (card: KanbanCard, event: MouseEvent) => void
     onToggleNode: (key: string) => void
@@ -425,6 +429,7 @@ function buildStatusGroup(
         cardEl.createSpan({ cls: 'kap-wbs-pane-cardtitle', text: card.display.title })
         cardEl.addEventListener('dblclick', (e) => callbacks.onOpen(card, e.ctrlKey || e.metaKey))
         cardEl.addEventListener('keydown', (e) => {
+            if (handleWbsShortcut(e, cardEl, card, callbacks)) return
             if (e.key !== 'Enter' && e.key !== ' ') return
             e.preventDefault()
             if (!e.repeat) callbacks.onOpen(card, e.ctrlKey || e.metaKey)
@@ -543,6 +548,7 @@ function reconcileTree(shell: HTMLElement, model: WbsViewModel, callbacks: WbsCa
             node = nodeByKey.get(entry.key)
         }
         if (!node) continue
+        node.setAttribute('aria-selected', String(entry.key === tree.dataset['wbsSelected']))
         if (node === cursor) cursor = cursor.nextElementSibling
         else tree.insertBefore(node, cursor)
     }
@@ -643,6 +649,18 @@ function buildRowNode(
         if (columns.has('lifecycle')) renderLifecycleChip(meta, row)
     }
 
+    // A single click selects the row; opening a popout must not clear selection.
+    el.addEventListener('focus', () => {
+        const tree = el.parentElement
+        if (!tree) return
+        tree.querySelector('[aria-selected="true"]')?.setAttribute('aria-selected', 'false')
+        tree.dataset['wbsSelected'] = rowKey(row)
+        el.setAttribute('aria-selected', 'true')
+    })
+    el.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('button, input, textarea, [contenteditable]')) return
+        el.focus({ preventScroll: true })
+    })
     const open = (newTab: boolean): void => {
         if (row.card) callbacks.onOpen(row.card, newTab)
         else callbacks.onOpenPath(row.key, newTab)
@@ -666,9 +684,10 @@ function buildRowNode(
             )
         )
             return
+        if (row.card && handleWbsShortcut(e, el, row.card, callbacks)) return
         if (e.key === 'Enter') {
             e.preventDefault()
-            open(e.ctrlKey || e.metaKey)
+            if (!e.repeat) open(e.ctrlKey || e.metaKey)
         }
         if (e.key === 'ArrowRight' && row.hasChildren && row.collapsed) {
             e.preventDefault()

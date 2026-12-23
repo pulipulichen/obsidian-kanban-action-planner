@@ -4,7 +4,7 @@ import { parseProgress } from '../../domain/wbs'
 
 /**
  * A tiny progress prompt (WBS, issue #76): a native `<input type="number">`
- * (0–100) plus Set / Clear / Cancel — the progress sibling of
+ * (0–100) plus Set / 100% / Clear / Cancel — the progress sibling of
  * `EstimatePromptModal`. `onSubmit` receives the clamped 0–100 value, or
  * `null` when the user clears it (Clear only shows when a value exists).
  */
@@ -38,6 +38,11 @@ export class ProgressPromptModal extends Modal {
                 this.close()
             })
         }
+        const complete = actions.createEl('button', { text: '100%' })
+        complete.addEventListener('click', () => {
+            this.onSubmit(100)
+            this.close()
+        })
         const cancel = actions.createEl('button', { text: 'Cancel' })
         cancel.addEventListener('click', () => this.close())
         const set = actions.createEl('button', { text: 'Set', cls: 'mod-cta' })

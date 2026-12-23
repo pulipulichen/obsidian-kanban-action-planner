@@ -4140,6 +4140,7 @@
         background: var(--background-modifier-hover);
     }
 
+    .kap-root .kap-wbs-row[aria-selected='true'],
     .kap-root .kap-wbs-row:focus-visible {
         border-color: var(--interactive-accent);
         outline: none;
