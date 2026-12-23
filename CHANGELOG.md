@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file.
 
+<!-- 2026-12-23: Fork issues #13 and #14. CI run 51240728420 at 4f4a0d1df37ab729120c4aabf534c6d5d6ec4e4a failed before build in Audit dependencies (`bun audit --audit-level=high`): GHSA-mc5p-3gj7-h877, es-toolkit >=1.26.0 <1.53.1 (one high vulnerability). Dependency files were unchanged by the WBS patch. Build, lint and tests did not run; release and live Obsidian verification remain pending. Do not bypass the audit. -->
+
 ## [0.2026.12231117](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.12220031...0.2026.12231117) (2026-12-23)
 
 ### WBS

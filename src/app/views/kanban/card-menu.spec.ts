@@ -251,6 +251,19 @@ describe('buildCardMenu — extend hook (issue #80)', () => {
 })
 
 describe('buildCardMenu — WBS note actions', () => {
+    it('keeps the ordinary Open note action and explicit new-tab action distinct', () => {
+        const card = makeCard()
+        const openCard = mock((_card: KanbanCard, _newTab: boolean) => {})
+        const items = menuItems(card, makeHost({ openCard }), undefined, {
+            rename: () => {},
+            deleteNote: () => {}
+        })
+        const click = {} as MouseEvent
+        items.find((item) => item.title === 'Open note')?.clickHandler?.(click)
+        items.find((item) => item.title === 'Open in new tab')?.clickHandler?.(click)
+        expect(openCard.mock.calls).toEqual([[card, false], [card, true]])
+    })
+
     it('offers deletion beside rename and passes the selected Markdown note', () => {
         const card = makeCard()
         card.file.extension = 'md'
