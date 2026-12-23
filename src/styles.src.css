@@ -4979,6 +4979,18 @@
     @apply cursor-pointer;
 }
 
+/* WBS slots must have identical outer dimensions for buttons and spans.
+   Obsidian's unlayered button padding, min-width and height otherwise
+   override layered utilities, shifting branch labels relative to leaves. */
+.kap-root .kap-wbs-row > .kap-wbs-toggle,
+.kap-root .kap-wbs-row > .kap-wbs-status-btn {
+    @apply box-border inline-flex flex-none items-center justify-center h-5 w-5 min-w-5 max-w-5 min-h-5 max-h-5 m-0 border-0 p-0;
+}
+
+.kap-root .kap-wbs-row > .kap-wbs-toggle-leaf {
+    @apply pointer-events-none invisible;
+}
+
 /* Disabled buttons drop the pointer again: the doubled class outranks the
    rule above. */
 .kap-root .kap-selection-btn.kap-selection-btn:disabled {

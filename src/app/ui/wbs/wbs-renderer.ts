@@ -429,7 +429,8 @@ function buildStatusGroup(
         cardEl.createSpan({ cls: 'kap-wbs-pane-cardtitle', text: card.display.title })
         cardEl.addEventListener('dblclick', (e) => callbacks.onOpen(card, e.ctrlKey || e.metaKey))
         cardEl.addEventListener('keydown', (e) => {
-            if (handleWbsShortcut(e, cardEl, card, callbacks)) return
+            // This pane card is a button: Space retains its native open action.
+            if (e.key !== ' ' && handleWbsShortcut(e, cardEl, card, callbacks)) return
             if (e.key !== 'Enter' && e.key !== ' ') return
             e.preventDefault()
             if (!e.repeat) callbacks.onOpen(card, e.ctrlKey || e.metaKey)
@@ -610,7 +611,10 @@ function buildRowNode(
             callbacks.onToggleNode(row.key)
         })
     } else {
-        el.createSpan({ cls: 'kap-wbs-toggle kap-wbs-toggle-leaf' })
+        el.createSpan({
+            cls: 'kap-wbs-toggle kap-wbs-toggle-leaf',
+            attr: { 'aria-hidden': 'true' }
+        })
     }
 
     if (columns.has('status')) renderStatus(el, row, callbacks)

@@ -83,6 +83,8 @@ straight back into your notes.
 
 ![Timeline mode]({{ '/images/timeline.png' | relative_url }})
 
+In the WBS tree, press Space on a selected row to rename it; F10 creates a child note and Delete confirms deletion. Sibling rows reserve the same arrow space even without children.
+
 ![WBS mode]({{ '/images/wbs.png' | relative_url }})
 
 - **Agenda mode.** A flat "what's next" list: Overdue, Today, and Upcoming. An availability

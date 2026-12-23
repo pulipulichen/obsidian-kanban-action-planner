@@ -25,7 +25,7 @@ export function handleWbsShortcut(
         return false
 
     const action =
-        event.key === 'F2'
+        event.key === ' '
             ? actions.onRename
             : event.key === 'F10'
               ? actions.onCreateChild

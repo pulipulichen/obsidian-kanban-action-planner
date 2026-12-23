@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file.
 
+<!-- 2026-12-23 follow-up: Fork issues #13–#16. CI run 51241335793/job 158278259167 failed at Audit dependencies (es-toolkit 1.52.0, GHSA-mc5p-3gj7-h877). Bun 1.4.2 audit fix updated es-toolkit to 1.53.1 and semver to 6.3.2 / 7.8.6, with no changes to audit policy; frozen install and high audit succeeded (488 packages, zero vulnerabilities). Local validate: 1933 tests passed, typecheck, lint and 535-rule floor passed; production build succeeded. Initial local validate failed because the standalone Bun binary lacked the bunx symlink; adding the symlink resolved the tooling issue without repository changes. Obsidian UI and GitHub Release remain to be verified. -->
+
 <!-- 2026-12-23: Fork issues #13 and #14. CI run 51240728420 at 4f4a0d1df37ab729120c4aabf534c6d5d6ec4e4a failed before build in Audit dependencies (`bun audit --audit-level=high`): GHSA-mc5p-3gj7-h877, es-toolkit >=1.26.0 <1.53.1 (one high vulnerability). Dependency files were unchanged by the WBS patch. Build, lint and tests did not run; release and live Obsidian verification remain pending. Do not bypass the audit. -->
 
 ## [0.2026.12231117](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.12220031...0.2026.12231117) (2026-12-23)

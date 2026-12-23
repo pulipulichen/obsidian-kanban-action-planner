@@ -1831,5 +1831,6 @@ Markdown)`, `Export ideal week (JSON)`, `Export ideal week (Markdown)`); the for
     and saved when its field is left, not per keystroke. No automation trigger fires on a
     retention delete.
 
-
 84. **WBS note navigation and relative dates (fork issues #13 and #14).** Default to a separate window, with a notice and new-tab fallback; explicit new-tab actions override the setting. Current-tab mode alone may replace the WBS. Relative date buttons use local calendar days and only stage a value; Set commits it, while Cancel or dismissal leaves the stored date unchanged.
+
+85. **WBS row shortcuts and sibling alignment (fork issues #15 and #16).** Space renames the focused real tree note, F2 is not intercepted, nested controls retain their native key behavior, and held keys do not repeat actions. The chevron and status slots share fixed outer dimensions regardless of element type; childless rows reserve the chevron slot without exposing a control.

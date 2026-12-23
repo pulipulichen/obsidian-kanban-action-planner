@@ -261,7 +261,10 @@ describe('buildCardMenu — WBS note actions', () => {
         const click = {} as MouseEvent
         items.find((item) => item.title === 'Open note')?.clickHandler?.(click)
         items.find((item) => item.title === 'Open in new tab')?.clickHandler?.(click)
-        expect(openCard.mock.calls).toEqual([[card, false], [card, true]])
+        expect(openCard.mock.calls).toEqual([
+            [card, false],
+            [card, true]
+        ])
     })
 
     it('offers deletion beside rename and passes the selected Markdown note', () => {
