@@ -2,9 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
-<!-- 2026-12-23 follow-up: Fork issues #13–#16. CI run 51241335793/job 158278259167 failed at Audit dependencies (es-toolkit 1.52.0, GHSA-mc5p-3gj7-h877). Bun 1.4.2 audit fix updated es-toolkit to 1.53.1 and semver to 6.3.2 / 7.8.6, with no changes to audit policy; frozen install and high audit succeeded (488 packages, zero vulnerabilities). Local validate: 1933 tests passed, typecheck, lint and 535-rule floor passed; production build succeeded. Initial local validate failed because the standalone Bun binary lacked the bunx symlink; adding the symlink resolved the tooling issue without repository changes. Obsidian UI and GitHub Release remain to be verified. -->
+## [0.2026.12231327](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.12231117...0.2026.12231327) (2026-12-23)
 
-<!-- 2026-12-23: Fork issues #13 and #14. CI run 51240728420 at 4f4a0d1df37ab729120c4aabf534c6d5d6ec4e4a failed before build in Audit dependencies (`bun audit --audit-level=high`): GHSA-mc5p-3gj7-h877, es-toolkit >=1.26.0 <1.53.1 (one high vulnerability). Dependency files were unchanged by the WBS patch. Build, lint and tests did not run; release and live Obsidian verification remain pending. Do not bypass the audit. -->
+### WBS
+
+- Choose how WBS opens notes in plugin settings: separate window (default), new tab, or current tab. Separate windows fall back to a new tab when unavailable (fork issue #14).
+- Quickly choose Yesterday, Today or Tomorrow in WBS start and due date dialogs, then press Set to save (fork issue #13).
+- Press Space to rename a selected WBS tree note instead of F2; F10 and Delete still work (fork issue #15).
+- Align status dots and titles of WBS siblings even when some have no children (fork issue #16).
+- Update vulnerable indirect development dependencies (es-toolkit and semver).
 
 ## [0.2026.12231117](https://github.com/dsebastien/obsidian-kanban-action-planner/compare/0.2026.12220031...0.2026.12231117) (2026-12-23)
 
@@ -1364,6 +1370,7 @@ Claude-Session: https://claude.ai/code/session_01LM4hi11kohPVqgZNLpjRgh
 
 * **plugin:** match Starter Kit's {{quarter}} placeholder format (Q2, not 2) ([4fde618](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/4fde6185c5956e3f6fd2ca3a9b03e70cf5e16840))
 * **plugin:** persist discovered statuses so Show empty columns works ([cf91b81](https://github.com/dsebastien/obsidian-kanban-action-planner/commit/cf91b81a1b0786e35c73f4885882e2dc33564c62))
+
 
 
 
