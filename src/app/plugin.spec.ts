@@ -2,7 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import { produce } from 'immer'
 import type { App, PluginManifest } from 'obsidian'
 import { KanbanActionPlannerPlugin } from './plugin'
-import { DEFAULT_SETTINGS, createDefaultSettings } from './types/plugin-settings.intf'
+import {
+    DEFAULT_SETTINGS,
+    createDefaultSettings,
+    pluginSettingsSchema
+} from './types/plugin-settings.intf'
 
 const expectDefaultsNotFrozen = (): void => {
     expect(Object.isFrozen(DEFAULT_SETTINGS)).toBe(false)
@@ -27,6 +31,32 @@ const createPlugin = (stored: unknown): KanbanActionPlannerPlugin => {
 }
 
 describe('default settings', () => {
+    test.each([null, {}])(
+        'WBS opens in a new tab when no preference is saved (%p)',
+        async (stored) => {
+            const plugin = createPlugin(stored)
+            await plugin.loadSettings()
+            expect(plugin.settings.wbsNoteOpenMode).toBe('tab')
+        }
+    )
+
+    test('the WBS setting schema defaults to a new tab when the value is missing', () => {
+        const parsed = pluginSettingsSchema.parse({
+            ...createDefaultSettings(),
+            wbsNoteOpenMode: undefined
+        })
+        expect(parsed.wbsNoteOpenMode).toBe('tab')
+    })
+
+    test.each(['window', 'tab', 'current'] as const)(
+        'loading settings preserves the saved WBS opening mode %s',
+        async (wbsNoteOpenMode) => {
+            const plugin = createPlugin({ wbsNoteOpenMode })
+            await plugin.loadSettings()
+            expect(plugin.settings.wbsNoteOpenMode).toBe(wbsNoteOpenMode)
+        }
+    )
+
     test('constructing the plugin never freezes the shared defaults', () => {
         const plugin = new KanbanActionPlannerPlugin({} as App, {} as PluginManifest)
         expect(Object.isFrozen(plugin.settings)).toBe(true)

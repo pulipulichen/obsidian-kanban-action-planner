@@ -110,8 +110,8 @@ const WEEKDAY_OPTIONS: Record<string, string> = Object.fromEntries(
 )
 
 const WBS_OPEN_OPTIONS: Record<PluginSettings['wbsNoteOpenMode'], string> = {
-    window: 'Separate window (default)',
-    tab: 'New tab',
+    window: 'Separate window',
+    tab: 'New tab (default)',
     current: 'Current tab'
 }
 

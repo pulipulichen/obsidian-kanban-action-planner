@@ -1320,8 +1320,9 @@ A note with **several parents** shows under each of them (marked ⧉). Fold
 and unfold any node with the chevron (**←/→** on a focused row also work, and **↑/↓** move
 between rows). Collapse state is remembered per view, and the two buttons above the tree
 **expand or collapse everything** at once. Double-click a row or a **Needs planning** card to
-open its note in a separate window, or press Enter on a focused task. On platforms without
-popout support, a new tab keeps the WBS intact. Click a task to select it, then press **F2**
+open its note in a new tab, or press Enter on a focused task. In plugin settings, **WBS note
+opening** can instead open notes in a separate window or the current tab. Saved choices are
+preserved on upgrade; separate windows fall back to a new tab when unavailable. Click a task to select it, then press **Space**
 to rename, **F10** to create a child note, or **Delete** to open the deletion confirmation.
 The same actions remain available in the context menu. Child notes are kept when deleting
 a parent.

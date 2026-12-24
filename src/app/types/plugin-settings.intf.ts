@@ -264,9 +264,9 @@ export const pluginSettingsSchema = z.object({
     defaultDateFormat: z.string(),
     /** First day of the calendar week (0 = Sunday … 6 = Saturday). */
     firstDayOfWeek: z.number().int().min(0).max(6),
+    /** WBS note navigation; missing saved settings default to a new tab. */
+    wbsNoteOpenMode: z.enum(['window', 'tab', 'current']).default('tab'),
     /** How card property chips are styled: `minimal` (no fills) / `tinted` / `rail`. */
-    /** WBS note navigation; missing saved settings default to a popout. */
-    wbsNoteOpenMode: z.enum(['window', 'tab', 'current']).default('window'),
     cardChipStyle: z.enum(['minimal', 'tinted', 'rail']),
     /** "Soon" threshold (days) for the due-countdown color ramp (issue #62). */
     dueSoonThresholdDays: z.number().int().positive(),
@@ -403,7 +403,7 @@ export function createDefaultSettings(): PluginSettings {
         defaultReviewIntervalDays: DEFAULT_REVIEW_INTERVAL_DAYS,
         defaultDateFormat: DEFAULT_DATE_FORMAT,
         firstDayOfWeek: DEFAULT_FIRST_DAY_OF_WEEK,
-        wbsNoteOpenMode: 'window',
+        wbsNoteOpenMode: 'tab',
         cardChipStyle: 'minimal',
         dueSoonThresholdDays: DEFAULT_DUE_SOON_THRESHOLD_DAYS,
         dueCountdownStyle: 'title',

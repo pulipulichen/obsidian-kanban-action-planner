@@ -6,7 +6,7 @@ import type { PluginSettings } from '../../types/plugin-settings.intf'
 export async function openWbsNote(
     workspace: Workspace,
     file: TFile,
-    mode: PluginSettings['wbsNoteOpenMode'] = 'window'
+    mode: PluginSettings['wbsNoteOpenMode'] = 'tab'
 ): Promise<void> {
     if (mode === 'window') {
         if (Platform.isDesktopApp) {
